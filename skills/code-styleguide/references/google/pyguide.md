@@ -1,6 +1,6 @@
 # Google Python Style Guide
 
-Source: <https://google.github.io/styleguide/pyguide.html> · google/styleguide@6288a45d3fdc (2026-11-12) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/pyguide.html> · google/styleguide@1235895ea03e (2026-12-03) · CC-BY-3.0
 
 ## Index
 
@@ -45,7 +45,7 @@ Source: <https://google.github.io/styleguide/pyguide.html> · google/styleguide@
   - L1922 3.17 Main
   - L1952 3.18 Function length
   - L1962 3.19 Type Annotations
-- L2391 4 Parting Words
+- L2403 4 Parting Words
 
 ---
 
@@ -2146,11 +2146,20 @@ def implicit_optional(a: str = None) -> str:
 You can declare aliases of complex types.
 
 - The name of an alias should be CapWorded. If the alias is used only in this module, it should be \_Private.
-- The alias should be type-annotated as `typing.TypeAlias`, to distinguish it from a non-type global variable.
+- Declare aliases with a [`type` statement](https://docs.python.org/reference/simple_stmts.html#the-type-statement) (`type _Name = ...`) or `typing.TypeAlias` (`_Name: TypeAlias = ...`).
+- Prefer `type` in new code. It needs no import, evaluates lazily for forward references, and scopes type parameters (`type Matrix[T] = ...`).
+- When wishing to use a type alias that was defined with a `type` statement in an `isinstance` check, use the alias' `__value__` attribute.
 - Do not use type aliases as a substitute for the `from module import symbol` idiom, which is [not allowed](#imports).
 
 ```python
 Yes:
+type _LossAndGradient = tuple[tf.Tensor, tf.Tensor]
+type ComplexMap[K] = Mapping[K, _LossAndGradient]
+```
+
+```python
+Yes:
+# Legacy explicit TypeAlias (prefer `type` in new code).
 from typing import TypeAlias
 
 _LossAndGradient: TypeAlias = tuple[tf.Tensor, tf.Tensor]
@@ -2162,12 +2171,15 @@ No:
 import immutabledict
 
 immutabledict = immutabledict.immutabledict
+
+# Bare assignments look like ordinary variables to readers and type checkers.
+_LossAndGradient = tuple[tf.Tensor, tf.Tensor]
 ```
 
 ```python
 # Acceptable for convenience (provided the alias is not used in a public API,
 # such as a public function's signature, of this module).
-_ShortName: TypeAlias = other_module.SignificantlyInconvenientlyLongName
+type _ShortName = other_module.SignificantlyInconvenientlyLongName
 ```
 
 #### 3.19.7 Ignoring Types

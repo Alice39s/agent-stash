@@ -33,8 +33,8 @@
       "url": "https://google.github.io/styleguide/csharpguide.html",
       "repository": "google/styleguide",
       "path": "csharpguide.md",
-      "revision": "577f395ca4c30868313a6b234e582129d88d68f8",
-      "updated": "2026-10-23",
+      "revision": "8d6165bd9ae44050c99c5f093d51d8e4a29491a1",
+      "updated": "2026-12-03",
       "license": "CC-BY-3.0",
       "indexEnd": 37,
       "lines": 493
@@ -137,11 +137,11 @@
       "url": "https://google.github.io/styleguide/javaguide.html",
       "repository": "google/styleguide",
       "path": "javaguide.md",
-      "revision": "ab89e73079a79f97ea705f08af902a16d3063739",
-      "updated": "2026-11-04",
+      "revision": "8d6165bd9ae44050c99c5f093d51d8e4a29491a1",
+      "updated": "2026-12-03",
       "license": "CC-BY-3.0",
       "indexEnd": 41,
-      "lines": 931
+      "lines": 933
     },
     {
       "file": "references/google/jsoncguide.md",
@@ -189,11 +189,11 @@
       "url": "https://google.github.io/styleguide/pyguide.html",
       "repository": "google/styleguide",
       "path": "pyguide.md",
-      "revision": "6288a45d3fdce24235c57e6edbe3b22bc2e68d70",
-      "updated": "2026-11-12",
+      "revision": "1235895ea03eaad0e60981cb6bf2e5cdfd51520e",
+      "updated": "2026-12-03",
       "license": "CC-BY-3.0",
       "indexEnd": 48,
-      "lines": 2399
+      "lines": 2411
     },
     {
       "file": "references/google/Rguide.md",
@@ -215,11 +215,11 @@
       "url": "https://google.github.io/styleguide/rustguide.html",
       "repository": "google/styleguide",
       "path": "rustguide.md",
-      "revision": "cceb297e93677c31053e5e75de6b701a9204fc03",
-      "updated": "2026-11-06",
+      "revision": "8d6165bd9ae44050c99c5f093d51d8e4a29491a1",
+      "updated": "2026-12-03",
       "license": "CC-BY-3.0",
       "indexEnd": 85,
-      "lines": 1243
+      "lines": 1241
     },
     {
       "file": "references/google/shellguide.md",
@@ -306,11 +306,11 @@
       "url": "https://developer.android.com/kotlin/style-guide",
       "repository": "developer.android.com",
       "path": "/kotlin/style-guide.md.txt",
-      "revision": "sha256:317135dfd19ed82f3e5731debe466a534f55200f3921a8fa224b2885873947b6",
-      "updated": "2026-11-12",
+      "revision": "sha256:c114e60dba07b3258bb211e2229179c019a5429fb96ac079f6ec48ae7ff8d435",
+      "updated": "2026-12-05",
       "license": "Apache-2.0",
       "indexEnd": 16,
-      "lines": 888
+      "lines": 890
     }
   ]
 }
