@@ -1,10 +1,10 @@
 {
   "package": "modern-web-guidance",
-  "version": "1.0.2",
-  "skillVersion": "2026_11_16-268fb9ea",
-  "published": "2026-11-23",
-  "tarball": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.2.tgz",
-  "integrity": "sha512-ksFBCdzMl5xxf7wuF7XQbudQ6El1e2VrO0WzcH/U29NYGNzu0EZjtojkfwzFBSnmenDyl7QIwPCgYvfEmZHr+w==",
+  "version": "1.0.4",
+  "skillVersion": "2026_12_03-43a3eefc",
+  "published": "2026-12-07",
+  "tarball": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.4.tgz",
+  "integrity": "sha512-OudeK9K1TMmHc9v7eEwX7oULGeEzwQXry2JKNeLdqcLuWrqHCx5zyt+vTFX35PPBXsN4ym/45JQ+HWgdFiWSPA==",
   "guides": [
     {
       "id": "accessibility",
@@ -53,7 +53,7 @@
       "id": "language-detection",
       "category": "built-in-ai",
       "description": "Detect the language of user-generated content or already present site content.",
-      "tokenCount": 849,
+      "tokenCount": 1595,
       "featuresUsed": [
         "Language detector"
       ],
@@ -66,7 +66,7 @@
       "id": "language-model",
       "category": "built-in-ai",
       "description": "Run on-device natural language inference in the browser using the Prompt API, with streaming output, structured JSON responses, and multi-turn session management.",
-      "tokenCount": 4563,
+      "tokenCount": 5320,
       "featuresUsed": [
         "LanguageModel"
       ],
@@ -79,7 +79,7 @@
       "id": "summarizer",
       "category": "built-in-ai",
       "description": "Summarize text content using the on-device Summarizer API.",
-      "tokenCount": 1554,
+      "tokenCount": 2309,
       "featuresUsed": [
         "Summarizer"
       ],
@@ -92,7 +92,7 @@
       "id": "translator",
       "category": "built-in-ai",
       "description": "Translate text between languages using the on-device Translator API.",
-      "tokenCount": 1938,
+      "tokenCount": 2795,
       "featuresUsed": [
         "Translator"
       ],
@@ -621,7 +621,7 @@
       "id": "shadow-dom",
       "category": "html",
       "description": "Encapsulate a component's DOM and styles with Shadow DOM, construct the tree efficiently with HTML templates, and project consumer content with slots.",
-      "tokenCount": 954,
+      "tokenCount": 985,
       "featuresUsed": [
         "Shadow DOM",
         "<slot>"
@@ -780,6 +780,35 @@
       "volatileFeatures": []
     },
     {
+      "id": "custom-ml-model-inference",
+      "category": "performance",
+      "description": "Run custom machine learning models, such as classifiers, small vision or audio networks, or similarity scoring, directly in the browser on the user's device.",
+      "tokenCount": 4755,
+      "featuresUsed": [
+        "WebGPU",
+        "WebAssembly",
+        "Fixed-width SIMD (WebAssembly)",
+        "Float16Array",
+        "JavaScript modules in workers"
+      ],
+      "originTrials": [],
+      "volatileFeatures": []
+    },
+    {
+      "id": "data-parallel-computation",
+      "category": "performance",
+      "description": "Speed up large data-parallel calculations, such as physics simulations, matrix math, or statistical models, on the user's device.",
+      "tokenCount": 4587,
+      "featuresUsed": [
+        "WebGPU",
+        "JavaScript modules in workers",
+        "WebAssembly",
+        "Fixed-width SIMD (WebAssembly)"
+      ],
+      "originTrials": [],
+      "volatileFeatures": []
+    },
+    {
       "id": "defer-rendering-heavy-content",
       "category": "performance",
       "description": "Reduce rendering times in content-heavy web pages (e.g. pages with long feeds, lots of articles, or complex dashboards), by deferring rendering for any content that is not immediately visible to the user.",
@@ -909,7 +938,7 @@
       "id": "improve-next-page-load-performance",
       "category": "performance",
       "description": "Improve page load performance by prefetching or prerendering pages that the user is likely to visit next.",
-      "tokenCount": 1646,
+      "tokenCount": 1758,
       "featuresUsed": [
         "Speculation rules"
       ],
@@ -935,6 +964,22 @@
       "tokenCount": 711,
       "featuresUsed": [
         "content-visibility"
+      ],
+      "originTrials": [],
+      "volatileFeatures": []
+    },
+    {
+      "id": "large-scene-rendering",
+      "category": "performance",
+      "description": "Render scenes with thousands of different objects, such as CAD assemblies, multi-layer design canvases, or large 3D worlds whose visible objects change as the camera moves, at high frame rates.",
+      "tokenCount": 5256,
+      "featuresUsed": [
+        "WebGPU",
+        "WebGL2",
+        "WEBGL_multi_draw WebGL extension",
+        "Offscreen canvas",
+        "2D canvas",
+        "prefers-reduced-motion media query"
       ],
       "originTrials": [],
       "volatileFeatures": []
@@ -992,7 +1037,7 @@
       "id": "out-of-order-html-streaming",
       "category": "performance",
       "description": "Declaratively update a page with content streamed later into the same HTML document or via imperative JavaScript APIs.",
-      "tokenCount": 2899,
+      "tokenCount": 2920,
       "featuresUsed": [
         "<template for>",
         "HTML setter methods",
@@ -1054,7 +1099,7 @@
       "id": "install-web-app",
       "category": "pwa",
       "description": "Install web applications from a page using browser-controlled consent UI.",
-      "tokenCount": 3315,
+      "tokenCount": 3421,
       "featuresUsed": [
         "<install>",
         "navigator.install()",
@@ -1062,7 +1107,10 @@
         "Web app manifest"
       ],
       "originTrials": [],
-      "volatileFeatures": []
+      "volatileFeatures": [
+        "install",
+        "navigator-install"
+      ]
     },
     {
       "id": "migrate-web-app-origin",
@@ -1216,7 +1264,7 @@
       "id": "sanitize-untrusted-html",
       "category": "security",
       "description": "Safely parse and display untrusted HTML content from user input by removing unsafe elements and attributes.",
-      "tokenCount": 1314,
+      "tokenCount": 1611,
       "featuresUsed": [
         "Sanitizer API"
       ],
@@ -1327,7 +1375,7 @@
       "id": "position-aware-tooltips",
       "category": "ui-atoms",
       "description": "Build tooltips and popovers with directional arrows (or other visual styling) that automatically point the correct way when the element flips to a fallback position.",
-      "tokenCount": 2085,
+      "tokenCount": 2191,
       "featuresUsed": [
         "Anchor position container queries",
         "Popover"
@@ -1408,7 +1456,7 @@
       "id": "single-line-overflow",
       "category": "ui-atoms",
       "description": "Show text that must stay on one line, such as a tab label, table cell, navigation item, or file name, in a space it may not fit, without breaking the layout or losing the text.",
-      "tokenCount": 4038,
+      "tokenCount": 4030,
       "featuresUsed": [
         "Text overflow",
         "Container queries (size)",
@@ -1438,7 +1486,7 @@
       "id": "viewport-aware-dropdowns",
       "category": "ui-atoms",
       "description": "Position dropdowns, flyouts, or contextual action panels tethered to a trigger button so they automatically flip axes at viewport edges instead of getting clipped.",
-      "tokenCount": 2581,
+      "tokenCount": 2687,
       "featuresUsed": [
         "Anchor positioning",
         "Popover"
@@ -1450,7 +1498,7 @@
       "id": "2d-panning",
       "category": "ui-behaviors",
       "description": "Allow users to freely pan or scroll two-dimensional surfaces—such as maps, zoomed images, infinite canvases, or large data grids—across both directions (whether diagonally or changing direction mid-gesture) without the gesture locking to a single horizontal or vertical axis.",
-      "tokenCount": 2119,
+      "tokenCount": 2123,
       "featuresUsed": [
         "scroll-axis-lock",
         "overscroll-behavior"
@@ -1464,7 +1512,7 @@
       "id": "anchor-positioning-tab-underline",
       "category": "ui-behaviors",
       "description": "Transition an element seamlessly between two target element positions. For example, moving a selected tab underline between the previously selected tab and the currently selected tab.",
-      "tokenCount": 1024,
+      "tokenCount": 1071,
       "featuresUsed": [
         "Anchor positioning",
         "Anchor positioning animations and transitions",
@@ -1489,7 +1537,7 @@
       "id": "animate-to-from-top-layer",
       "category": "ui-behaviors",
       "description": "Animate elements such as dialogs, popovers, and tooltips as they're entering/exiting the top layer.",
-      "tokenCount": 2734,
+      "tokenCount": 2840,
       "featuresUsed": [
         "::backdrop",
         "<dialog>",
@@ -1553,7 +1601,7 @@
       "id": "declarative-dialog-popover-control",
       "category": "ui-behaviors",
       "description": "Toggle the visibility of a dialog or popover from a button without writing JavaScript.",
-      "tokenCount": 2085,
+      "tokenCount": 2191,
       "featuresUsed": [
         "Invoker commands",
         "Popover",
@@ -1667,20 +1715,6 @@
       "tokenCount": 1335,
       "featuresUsed": [
         "Interest invokers"
-      ],
-      "originTrials": [],
-      "volatileFeatures": []
-    },
-    {
-      "id": "interest-triggered-tooltips",
-      "category": "ui-behaviors",
-      "description": "Show a tooltip or supplemental information when a user hovers over, focuses on, or long-presses an interactive element, without requiring a click.",
-      "tokenCount": 5131,
-      "featuresUsed": [
-        "Interest invokers",
-        "Popover",
-        "popover=\"hint\"",
-        "Anchor positioning"
       ],
       "originTrials": [],
       "volatileFeatures": []
@@ -1863,10 +1897,11 @@
       "id": "scroll-target-on-load",
       "category": "ui-behaviors",
       "description": "Build a scrollable list of elements (e.g. a carousel of images or a chat conversation thread) that can be displayed with a particular element scrolled into view on the initial render.",
-      "tokenCount": 792,
+      "tokenCount": 1333,
       "featuresUsed": [
         "scroll-initial-target",
-        "scrollIntoView()"
+        "scrollIntoView()",
+        "focusgroup"
       ],
       "originTrials": [],
       "volatileFeatures": []
@@ -1899,7 +1934,7 @@
       "id": "sortable-table",
       "category": "ui-behaviors",
       "description": "Progressively enhance a data table with behaviors that allow users to sort rows by clicking on column headers.",
-      "tokenCount": 2296,
+      "tokenCount": 2349,
       "featuresUsed": [
         "Invoker commands",
         "View transitions",
@@ -1975,7 +2010,7 @@
       "id": "app-menus",
       "category": "ui-components",
       "description": "Build an application menu bar where several top-level menus (such as File, Edit, and View) act as a single keyboard stop and switch between each other on hover or arrow keys.",
-      "tokenCount": 4227,
+      "tokenCount": 4333,
       "featuresUsed": [
         "Popover",
         "Invoker commands",
@@ -2051,7 +2086,7 @@
       "id": "context-menu",
       "category": "ui-components",
       "description": "Build a context menu component that displays a list of options or actions for interacting with an element or specific context (e.g. by right clicking).",
-      "tokenCount": 2936,
+      "tokenCount": 3046,
       "featuresUsed": [
         "Popover",
         "Anchor positioning",
@@ -2066,7 +2101,7 @@
       "id": "copy-button",
       "category": "ui-components",
       "description": "Build a copy button that copies text from arbitrary elements to the clipboard.",
-      "tokenCount": 3879,
+      "tokenCount": 3985,
       "featuresUsed": [
         "Invoker commands",
         "Async clipboard",
@@ -2097,7 +2132,7 @@
       "id": "dialog",
       "category": "ui-components",
       "description": "Build a modal or non-modal dialog component that is accessible, manages focus appropriately, and can be dismissed the way users expect on each platform.",
-      "tokenCount": 3440,
+      "tokenCount": 3547,
       "featuresUsed": [
         "<dialog>",
         "<dialog closedby>",
@@ -2112,7 +2147,7 @@
       "id": "hovercard",
       "category": "ui-components",
       "description": "Build a hovercard component that displays an interactive structured preview of the page a certain type of link (e.g. a user profile) will navigate to when hovered over.",
-      "tokenCount": 5475,
+      "tokenCount": 5573,
       "featuresUsed": [
         "Popover",
         "popover=\"hint\"",
@@ -2129,7 +2164,7 @@
       "id": "menu",
       "category": "ui-components",
       "description": "Build a menu component that displays a list of options or actions, with support for nested submenus.",
-      "tokenCount": 8163,
+      "tokenCount": 8447,
       "featuresUsed": [
         "Popover",
         "Invoker commands",
@@ -2146,7 +2181,7 @@
       "id": "navbar",
       "category": "ui-components",
       "description": "Build a site navigation bar that adapts across screen sizes and indicates the current page.",
-      "tokenCount": 4596,
+      "tokenCount": 4702,
       "featuresUsed": [
         "Popover",
         "Nesting",
@@ -2185,7 +2220,7 @@
       "id": "persistent-app-tours",
       "category": "ui-components",
       "description": "Create persistent onboarding walkthroughs using tethered native overlays that stay open during user interaction.",
-      "tokenCount": 2798,
+      "tokenCount": 2904,
       "featuresUsed": [
         "Popover",
         "Anchor positioning"
@@ -2197,7 +2232,7 @@
       "id": "persistent-toast-notifications",
       "category": "ui-components",
       "description": "Create non-intrusive toast and overlay notifications for persistent, stackable messaging and state communication.",
-      "tokenCount": 3347,
+      "tokenCount": 3453,
       "featuresUsed": [
         "Popover",
         "ariaNotify()",
@@ -2252,6 +2287,31 @@
       "volatileFeatures": []
     },
     {
+      "id": "skeleton",
+      "category": "ui-components",
+      "description": "Build skeleton placeholders from existing semantic content using one loading hook and border-shape, so loading states reserve space and reduce layout shifts.",
+      "tokenCount": 5674,
+      "featuresUsed": [
+        "border-shape",
+        "color-mix()",
+        "prefers-reduced-motion media query",
+        "inert",
+        "cap unit",
+        "@function",
+        "lh unit",
+        "line-clamp",
+        "user-select",
+        "Forced colors",
+        "aspect-ratio",
+        "object-position",
+        ":has()",
+        ":where()",
+        "shape()"
+      ],
+      "originTrials": [],
+      "volatileFeatures": []
+    },
+    {
       "id": "spinner",
       "category": "ui-components",
       "description": "Build a loading spinner that communicates busy state to all users, respects reduced-motion preferences, and animates efficiently.",
@@ -2300,7 +2360,7 @@
       "id": "toolbar",
       "category": "ui-components",
       "description": "Build a toolbar component that displays a set of controls for performing actions.",
-      "tokenCount": 5645,
+      "tokenCount": 5751,
       "featuresUsed": [
         "Popover",
         "Interest invokers",
@@ -2317,10 +2377,24 @@
       "volatileFeatures": []
     },
     {
+      "id": "tooltip",
+      "category": "ui-components",
+      "description": "Show a tooltip or supplemental information when a user hovers over, focuses on, or long-presses an interactive element, without requiring a click.",
+      "tokenCount": 5237,
+      "featuresUsed": [
+        "Interest invokers",
+        "Popover",
+        "popover=\"hint\"",
+        "Anchor positioning"
+      ],
+      "originTrials": [],
+      "volatileFeatures": []
+    },
+    {
       "id": "content-first-noise-reduction",
       "category": "user-experience",
       "description": "Maximize content and reduce noise by removing blocking popups, keeping persistent navigation compact, and moving secondary content behind on-demand disclosure.",
-      "tokenCount": 2210,
+      "tokenCount": 2316,
       "featuresUsed": [
         "Popover",
         "<details>",
@@ -2350,7 +2424,7 @@
       "id": "natural-interactions",
       "category": "user-experience",
       "description": "Implement natural interactions with clear hover, focus, and press feedback, motion that opens from its trigger, swipeable content, and keyboard-reachable actions.",
-      "tokenCount": 2626,
+      "tokenCount": 2724,
       "featuresUsed": [
         ":focus-visible",
         "linear() easing",
@@ -2446,7 +2520,7 @@
       "id": "contrast-color",
       "category": "visual-design",
       "description": "Select a readable text color with sufficient contrast on a dynamic background color.",
-      "tokenCount": 1965,
+      "tokenCount": 2270,
       "featuresUsed": [
         "contrast-color()",
         "Relative colors",
@@ -2713,7 +2787,7 @@
       "id": "agentic-javascript-tools",
       "category": "webmcp",
       "description": "Programmatically register client-side JavaScript functions as tools for AI agents using the WebMCP Imperative API.",
-      "tokenCount": 6096,
+      "tokenCount": 6515,
       "featuresUsed": [
         "document.modelContext"
       ],
