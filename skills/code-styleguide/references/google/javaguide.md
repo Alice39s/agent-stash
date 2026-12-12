@@ -1,6 +1,6 @@
 # Google Java Style Guide
 
-Source: <https://google.github.io/styleguide/javaguide.html> · google/styleguide@ab89e73079a7 (2026-11-04) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/javaguide.html> · google/styleguide@8d6165bd9ae4 (2026-12-03) · CC-BY-3.0
 
 ## Index
 
@@ -37,8 +37,8 @@ Source: <https://google.github.io/styleguide/javaguide.html> · google/styleguid
   - L855 6.4 Finalizers: not used
 - L859 7 Javadoc
   - L861 7.1 Formatting
-  - L901 7.2 The summary fragment
-  - L909 7.3 Where Javadoc is used
+  - L903 7.2 The summary fragment
+  - L911 7.3 Where Javadoc is used
 
 ---
 
@@ -862,7 +862,9 @@ Do not override `Object.finalize`. Finalization support is [_scheduled for remov
 
 #### 7.1.1 General form
 
-Both Markdown Javadoc and Traditional Javadoc are acceptable. Markdown Javadoc looks like this example:
+Markdown Javadoc is preferred for new Javadoc comments, though Traditional Javadoc is also acceptable. Avoid mixing both styles within the same file; when editing an existing file, match the style already used there.
+
+Markdown Javadoc looks like this example:
 
 ```java
 /// Javadoc text is written here,
