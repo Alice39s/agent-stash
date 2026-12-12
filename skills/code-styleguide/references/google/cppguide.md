@@ -1,6 +1,6 @@
 # Google C++ Style Guide
 
-Source: <https://google.github.io/styleguide/cppguide.html> · google/styleguide@72372684427a (2026-11-09) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/cppguide.html> · google/styleguide@cf558c8c6f12 (2026-12-10) · CC-BY-3.0
 
 ## Index
 
@@ -95,28 +95,28 @@ Source: <https://google.github.io/styleguide/cppguide.html> · google/styleguide
   - L2871 Punctuation, Spelling, and Grammar {#Punctuation,_Spelling_and_Grammar}
   - L2879 TODO Comments
 - L2894 Formatting
-  - L2900 Line Length
-  - L2932 Non-ASCII Characters
-  - L2944 Spaces vs. Tabs
-  - L2950 Function Declarations and Definitions
-  - L3040 Lambda Expressions
-  - L3062 Floating-point Literals
-  - L3080 Function Calls
-  - L3138 Braced Initializer List Format
-  - L3172 Looping and Branching Statements {#Conditionals}
-  - L3302 Pointer and Reference Expressions and Types
-  - L3345 Boolean Expressions
-  - L3361 Return Values
-  - L3379 Variable and Array Initialization
-  - L3406 Preprocessor Directives
-  - L3435 Class Format
-  - L3473 Constructor Initializer Lists
-  - L3506 Namespace Formatting
-  - L3535 Horizontal Whitespace
-  - L3625 Vertical Whitespace
-- L3631 Exceptions to the Rules
-  - L3635 Existing Non-conformant Code
-  - L3641 Windows Code
+  - L2902 Line Length
+  - L2936 Non-ASCII Characters
+  - L2948 Spaces vs. Tabs
+  - L2954 Function Declarations and Definitions
+  - L3044 Lambda Expressions
+  - L3066 Floating-point Literals
+  - L3084 Function Calls
+  - L3142 Braced Initializer List Format
+  - L3176 Looping and Branching Statements {#Conditionals}
+  - L3306 Pointer and Reference Expressions and Types
+  - L3349 Boolean Expressions
+  - L3365 Return Values
+  - L3383 Variable and Array Initialization
+  - L3410 Preprocessor Directives
+  - L3439 Class Format
+  - L3477 Constructor Initializer Lists
+  - L3510 Namespace Formatting
+  - L3539 Horizontal Whitespace
+  - L3629 Vertical Whitespace
+- L3635 Exceptions to the Rules
+  - L3639 Existing Non-conformant Code
+  - L3645 Windows Code
 
 ---
 
@@ -2895,6 +2895,8 @@ If your `TODO` is of the form "At a future date do something" make sure that you
 
 Coding style and formatting are pretty arbitrary, but a project is much easier to follow if everyone uses the same style. Individuals may not agree with every aspect of the formatting rules, and some of the rules may take some getting used to, but it is important that all project contributors follow the style rules so that they can all read and understand everyone's code easily.
 
+Formatting produced by `clang-format` using Google style is acceptable even where it deviates slightly from these rules.
+
 To help you format code correctly, we've created a [settings file for emacs](https://raw.githubusercontent.com/google/styleguide/gh-pages/google-c-style.el).
 
 ### Line Length
@@ -2928,6 +2930,8 @@ A line may exceed 80 characters if it is
 - a [header guard.](#The__define_Guard)
 
 - a using-declaration.
+
+- formatted that way by `clang-format` using Google style.
 
 ### Non-ASCII Characters
 
