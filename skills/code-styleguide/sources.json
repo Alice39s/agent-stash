@@ -20,11 +20,11 @@
       "url": "https://google.github.io/styleguide/cppguide.html",
       "repository": "google/styleguide",
       "path": "cppguide.md",
-      "revision": "72372684427af9861212ee7f1cdbb48b6f497857",
-      "updated": "2026-11-09",
+      "revision": "eba064479e0ad1970746251e118d10f4dbf16895",
+      "updated": "2026-12-15",
       "license": "CC-BY-3.0",
-      "indexEnd": 119,
-      "lines": 3658
+      "indexEnd": 120,
+      "lines": 3727
     },
     {
       "file": "references/google/csharpguide.md",
@@ -33,8 +33,8 @@
       "url": "https://google.github.io/styleguide/csharpguide.html",
       "repository": "google/styleguide",
       "path": "csharpguide.md",
-      "revision": "577f395ca4c30868313a6b234e582129d88d68f8",
-      "updated": "2026-10-23",
+      "revision": "8d6165bd9ae44050c99c5f093d51d8e4a29491a1",
+      "updated": "2026-12-03",
       "license": "CC-BY-3.0",
       "indexEnd": 37,
       "lines": 493
@@ -72,11 +72,11 @@
       "url": "https://google.github.io/styleguide/go/decisions.html",
       "repository": "google/styleguide",
       "path": "go/decisions.md",
-      "revision": "4e404ae582e2c61ab88d5ae137afe96c4835ad38",
-      "updated": "2026-11-06",
+      "revision": "7019387885485a3927dfffd16fc0298c1a18a257",
+      "updated": "2026-12-07",
       "license": "CC-BY-3.0",
       "indexEnd": 77,
-      "lines": 2629
+      "lines": 2712
     },
     {
       "file": "references/google/go/guide.md",
@@ -137,11 +137,11 @@
       "url": "https://google.github.io/styleguide/javaguide.html",
       "repository": "google/styleguide",
       "path": "javaguide.md",
-      "revision": "ab89e73079a79f97ea705f08af902a16d3063739",
-      "updated": "2026-11-04",
+      "revision": "e1e0e41c54333c4e8fb972a8173e46747a253aa4",
+      "updated": "2026-12-14",
       "license": "CC-BY-3.0",
       "indexEnd": 41,
-      "lines": 931
+      "lines": 933
     },
     {
       "file": "references/google/jsoncguide.md",
@@ -176,8 +176,8 @@
       "url": "https://google.github.io/styleguide/objcguide.html",
       "repository": "google/styleguide",
       "path": "objcguide.md",
-      "revision": "110139e6e9b1d1d6803fc0b2dbca1d2be979a024",
-      "updated": "2026-11-11",
+      "revision": "55537ce487ed0b4a2c05217ba46476269b3eac7f",
+      "updated": "2026-12-16",
       "license": "CC-BY-3.0",
       "indexEnd": 77,
       "lines": 1735
@@ -189,11 +189,11 @@
       "url": "https://google.github.io/styleguide/pyguide.html",
       "repository": "google/styleguide",
       "path": "pyguide.md",
-      "revision": "6288a45d3fdce24235c57e6edbe3b22bc2e68d70",
-      "updated": "2026-11-12",
+      "revision": "1235895ea03eaad0e60981cb6bf2e5cdfd51520e",
+      "updated": "2026-12-03",
       "license": "CC-BY-3.0",
       "indexEnd": 48,
-      "lines": 2399
+      "lines": 2411
     },
     {
       "file": "references/google/Rguide.md",
@@ -215,8 +215,8 @@
       "url": "https://google.github.io/styleguide/rustguide.html",
       "repository": "google/styleguide",
       "path": "rustguide.md",
-      "revision": "cceb297e93677c31053e5e75de6b701a9204fc03",
-      "updated": "2026-11-06",
+      "revision": "6bd108a865999fd4b3233d4b2879e4832cac0ee9",
+      "updated": "2026-12-11",
       "license": "CC-BY-3.0",
       "indexEnd": 85,
       "lines": 1243
@@ -241,11 +241,11 @@
       "url": "https://google.github.io/styleguide/tsguide.html",
       "repository": "google/styleguide",
       "path": "tsguide.md",
-      "revision": "52f2e7406a802778e44b92694d4aead252b09091",
-      "updated": "2026-11-13",
+      "revision": "c0dac57f2c52b7ddd228d5ffdf4040436f4d8880",
+      "updated": "2026-12-17",
       "license": "CC-BY-3.0",
       "indexEnd": 64,
-      "lines": 3205
+      "lines": 3257
     },
     {
       "file": "references/google/verilogguide.md",
@@ -306,11 +306,11 @@
       "url": "https://developer.android.com/kotlin/style-guide",
       "repository": "developer.android.com",
       "path": "/kotlin/style-guide.md.txt",
-      "revision": "sha256:317135dfd19ed82f3e5731debe466a534f55200f3921a8fa224b2885873947b6",
-      "updated": "2026-11-12",
+      "revision": "sha256:c114e60dba07b3258bb211e2229179c019a5429fb96ac079f6ec48ae7ff8d435",
+      "updated": "2026-12-19",
       "license": "Apache-2.0",
       "indexEnd": 16,
-      "lines": 888
+      "lines": 890
     }
   ]
 }

@@ -1,6 +1,6 @@
 # C# at Google Style Guide
 
-Source: <https://google.github.io/styleguide/csharpguide.html> · google/styleguide@577f395ca4c3 (2026-10-23) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/csharpguide.html> · google/styleguide@8d6165bd9ae4 (2026-12-03) · CC-BY-3.0
 
 ## Index
 
@@ -91,7 +91,7 @@ Rule summary:
 
 ### Whitespace rules
 
-Developed from Google Java style.
+Developed from the [Google Java style](https://google.github.io/styleguide/javaguide.html).
 
 - A maximum of one statement per line.
 
@@ -113,7 +113,7 @@ Developed from Google Java style.
 
 - No space between a unary operator and its operand. One space between the operator and each operand of all other operators.
 
-- Line wrapping developed from Google C++ style guidelines, with minor modifications for compatibility with Microsoft's C# formatting tools:
+- Line wrapping developed from the [Google C++ style](https://google.github.io/styleguide/cppguide.html) guidelines, with minor modifications for compatibility with Microsoft's C# formatting tools:
 
   - In general, line continuations are indented 4 spaces.
   - Line breaks with braces (e.g. list initializers, lambdas, object initializers, etc) do not count as continuations.
@@ -420,7 +420,7 @@ C# (like many other languages) does not provide an obvious mechanism for removin
 
 ### Argument Naming
 
-Derived from the [Google C++ style guide](https://google.github.io/styleguide/cppguide.html#Function_Argument_Comments).
+Derived from the [C++ style guide](https://google.github.io/styleguide/cppguide.html#Function_Argument_Comments).
 
 When the meaning of a method argument is nonobvious, consider one of the following remedies:
 
@@ -428,7 +428,7 @@ When the meaning of a method argument is nonobvious, consider one of the followi
 - Consider changing the method signature to replace a `bool` argument with an `enum` argument. This will make the argument values self-describing.
 - Replace large or complex nested expressions with named variables.
 - Consider using [Named Arguments](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments) to clarify argument meanings at the call site.
-- For methods that have several configuration options, consider defining a single class or struct to hold all the options and pass an instance of that. This approach has several advantages. Options are referenced by name at the call site, which clarifies their meaning. It also reduces method argument count, which makes method calls easier to read and write. As an added benefit, call sites don't need to be changed when another option is added.
+- For methods that have several configuration options, consider defining a single class or struct to hold all the options, and pass an instance of that. This approach has several advantages. Options are referenced by name at the call site, which clarifies their meaning. It also reduces method argument count, which makes method calls easier to read and write. As an added benefit, call sites don't need to be changed when another option is added.
 
 Consider the following example:
 
