@@ -1,6 +1,6 @@
 # TS/JS Style Guide
 
-Source: <https://google.github.io/styleguide/tsguide.html> · google/styleguide@52f2e7406a80 (2026-11-13) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/tsguide.html> · google/styleguide@c0dac57f2c52 (2026-12-17) · CC-BY-3.0
 
 ## Index
 
@@ -18,50 +18,50 @@ Source: <https://google.github.io/styleguide/tsguide.html> · google/styleguide@
 - L451 Language features
   - L457 Local variable declarations
   - L480 Array literals
-  - L532 Object literals
-  - L632 Classes
-  - L1134 Functions
-  - L1454 this
-  - L1464 Primitive literals
-  - L1638 Control structures
-  - L2104 Decorators
-  - L2130 Disallowed features
-- L2200 Naming
-  - L2202 Identifiers
-  - L2252 Rules by identifier type
-- L2393 Type system
-  - L2395 Type inference
-  - L2454 Undefined and null
-  - L2484 Use structural types
-  - L2575 Prefer interfaces over type literal aliases
-  - L2599 Array<T> Type
-  - L2635 Indexable types / index signatures ({[key: string]: T})
-  - L2658 Mapped and conditional types
-  - L2709 any Type
-  - L2780 {} Type
-  - L2809 Tuple types
-  - L2851 Wrapper types
-  - L2860 Return type only generics
-- L2864 Toolchain requirements
-  - L2868 TypeScript compiler
-  - L2887 Conformance
-- L2895 Comments and documentation
-  - L2927 JSDoc general form
-  - L2951 Markdown
-  - L2984 JSDoc tags
-  - L3005 Line wrapping
-  - L3024 Document all top-level exports of modules
-  - L3030 Class comments
-  - L3034 Method and function comments
-  - L3040 Parameter property comments
-  - L3071 JSDoc type annotations
-  - L3075 Make comments that actually add information
-  - L3115 Place documentation prior to decorators
-- L3141 Policies
-  - L3143 Consistency
-  - L3158 Deprecation
-  - L3162 Generated code: mostly exempt
-- L3201 Footnotes
+  - L534 Object literals
+  - L634 Classes
+  - L1138 Functions
+  - L1458 this
+  - L1468 Primitive literals
+  - L1642 Control structures
+  - L2108 Decorators
+  - L2134 Disallowed features
+- L2204 Naming
+  - L2206 Identifiers
+  - L2256 Rules by identifier type
+- L2397 Type system
+  - L2399 Type inference
+  - L2506 Undefined and null
+  - L2536 Use structural types
+  - L2627 Prefer interfaces over type literal aliases
+  - L2651 Array<T> Type
+  - L2687 Indexable types / index signatures ({[key: string]: T})
+  - L2710 Mapped and conditional types
+  - L2761 any Type
+  - L2832 {} Type
+  - L2861 Tuple types
+  - L2903 Wrapper types
+  - L2912 Return type only generics
+- L2916 Toolchain requirements
+  - L2920 TypeScript compiler
+  - L2939 Conformance
+- L2947 Comments and documentation
+  - L2979 JSDoc general form
+  - L3003 Markdown
+  - L3036 JSDoc tags
+  - L3057 Line wrapping
+  - L3076 Document all top-level exports of modules
+  - L3082 Class comments
+  - L3086 Method and function comments
+  - L3092 Parameter property comments
+  - L3123 JSDoc type annotations
+  - L3127 Make comments that actually add information
+  - L3167 Place documentation prior to decorators
+- L3193 Policies
+  - L3195 Consistency
+  - L3210 Deprecation
+  - L3214 Generated code: mostly exempt
+- L3253 Footnotes
 
 ---
 
@@ -189,17 +189,17 @@ Prefer namespace imports when using many different symbols from large APIs. A na
 
 ```ts
 // Bad: overlong import statement of needlessly namespaced names.
-import {Item as TableviewItem, Header as TableviewHeader, Row as TableviewRow,
-  Model as TableviewModel, Renderer as TableviewRenderer} from './tableview';
+import {Item as TableViewItem, Header as TableViewHeader, Row as TableViewRow,
+  Model as TableViewModel, Renderer as TableViewRenderer} from './table_view';
 
-let item: TableviewItem|undefined;
+let item: TableViewItem|undefined;
 ```
 
 ```ts
 // Better: use the module for namespacing.
-import * as tableview from './tableview';
+import * as tableView from './table_view';
 
-let item: tableview.Item|undefined;
+let item: tableView.Item|undefined;
 ```
 
 ```ts
@@ -311,7 +311,7 @@ Instead, prefer use of file scope for namespacing, as well as named exports:
 
 ```ts
 export const SOME_CONSTANT = ...
-export function someHelpfulFunction()
+export function someHelpfulFunction(): void { ... }
 export class Foo {
   // only class stuff here
 }
@@ -319,7 +319,7 @@ export class Foo {
 
 #### Export visibility
 
-TypeScript does not support restricting the visibility for exported symbols. Only export symbols that are used outside of the module. Generally minimize the exported API surface of modules.
+TypeScript does not support restricting the visibility for exported symbols. Only export symbols that are used outside of the module. Generally minimize the exported API surface of modules. A type that appears in the exported API counts as used outside of the module and _should_ itself be exported, so that users can name it in type annotations.
 
 #### Mutable exports
 
@@ -342,7 +342,7 @@ window.setTimeout(() => {
   foo = 4;
 }, 1000 /* ms */);
 // Use an explicit getter to access the mutable export.
-export function getFoo() { return foo; };
+export function getFoo(): number { return foo; };
 ```
 
 For the common pattern of conditionally exporting either of two values, first do the conditional check, then the export. Make sure that all exports are final after the module's body has executed.
@@ -352,7 +352,7 @@ function pickApi() {
   if (useOtherApi()) return OtherApi;
   return RegularApi;
 }
-export const SomeApi = pickApi();
+export const SomeApi: Api = pickApi();
 ```
 
 #### Container classes
@@ -515,6 +515,8 @@ const [a, b, c, ...rest] = generateResults();
 let [, b,, d] = someArray;
 ```
 
+Do not export destructured variables (`export const [a, b] = ...`); [`isolatedDeclarations`](#isolated-declarations) does not support it.
+
 Destructuring may also be used for function parameters. Always specify `[]` as the default value if a destructured array parameter is optional, and provide default values on the left hand side:
 
 ```ts
@@ -604,7 +606,7 @@ Computed property names (e.g. `{['key' + foo()]: 42}`) are allowed, and are cons
 
 #### Object destructuring
 
-Object destructuring patterns may be used on the left-hand side of an assignment to perform destructuring and unpack multiple values from a single object.
+Object destructuring patterns may be used on the left-hand side of an assignment to perform destructuring and unpack multiple values from a single object. As with arrays, do not export destructured variables.
 
 Destructured objects may also be used as function parameters, but should be kept as simple as possible: a single level of unquoted shorthand properties. Deeper levels of nesting and computed properties may not be used in parameter destructuring. Specify any default values in the left-hand-side of the destructured parameter (`{str = 'some default'} = {}`, rather than `{str} = {str: 'some default'}`), and if a destructured object is itself optional, it must default to `{}`.
 
@@ -648,7 +650,7 @@ class Foo {
 In contrast, statements that contain class expressions _must_ be terminated with a semicolon:
 
 ```ts
-export const Baz = class extends Bar {
+const Baz = class extends Bar {
   method(): number {
     return this.x;
   }
@@ -656,7 +658,7 @@ export const Baz = class extends Bar {
 ```
 
 ```ts
-exports const Baz = class extends Bar {
+const Baz = class extends Bar {
   method(): number {
     return this.x;
   }
@@ -969,6 +971,8 @@ class Foo {
 ```
 
 If the parameter property needs documentation, [use an `@param` JSDoc tag](#parameter-property-comments).
+
+In exported classes, [`isolatedDeclarations`](#isolated-declarations) requires some optional parameter properties to spell out `|undefined` (`opts?: Options|undefined`, but not `name?: string`), even `private` ones.
 
 ##### Field initializers
 
@@ -2394,26 +2398,20 @@ interface ErrorResponse extends ServerResponse {
 
 ### Type inference
 
-Code _may_ rely on type inference as implemented by the TypeScript compiler for all type expressions (variables, fields, return types, etc).
+Code _may_ rely on type inference as implemented by the TypeScript compiler for all type expressions (variables, fields, return types, etc), except where a module's [exported API](#isolated-declarations) needs explicit type annotations.
 
 ```ts
 const x = 15;  // Type inferred.
 ```
 
-Leave out type annotations when types are trivially inferred: unexported variables or parameters initialized to a `string`, `number`, or `boolean` literal. Type annotations are not considered trivial on exported symbols where required to be compatible with `isolatedDeclarations`.
+Leave out type annotations when types are trivially inferred: unexported variables or parameters initialized to a `string`, `number`, or `boolean` literal.
 
 ```ts
 let count: number = 0;  // Bad: type annotation here is redundant
-
-// Bad: Exported interpolation fails isolatedDeclarations.
-export const PATH = `/users/${id}`;
 ```
 
 ```ts
 let count = 0;
-
-// Good: Explicit type for isolatedDeclarations.
-export const PATH: string = `/users/${id}`;
 ```
 
 Also leave out explicit generic types where they are redundant with the type annotation.
@@ -2428,6 +2426,19 @@ const x = new Set<string>();             // Preferred when local
 export const y: Set<string> = new Set(); // Annotation required for exports
 ```
 
+Keep explicit right-hand generic type arguments when constructor or factory arguments prevent TypeScript from inferring the annotated type from context. TypeScript infers type arguments from call arguments before falling back to the declared type annotation. Passing `null`, `[]`, a narrower union member, or mixed-type entries can narrow an invariant generic type or break overload resolution.
+
+```ts
+// Good: Explicit right-hand type arguments are required for compilation.
+export const selectedId: BehaviorSubject<string|null> =
+    new BehaviorSubject<string|null>(null);
+export const items: BehaviorSubject<Item[]> = new BehaviorSubject<Item[]>([]);
+export const labels: Map<KeyA|KeyB, string> = new Map<KeyA|KeyB, string>([
+  [KeyA.ONE, 'one'],
+  [KeyB.TWO, 'two'],
+]);
+```
+
 For more complex expressions, type annotations can help with readability of the program:
 
 ```ts
@@ -2440,11 +2451,52 @@ const value = await rpc.getSomeValue().transform();
 const value: string[] = await rpc.getSomeValue().transform();
 ```
 
-Whether an annotation is required is decided by the code reviewer.
+Beyond the [exported API](#isolated-declarations) requirements below, whether an annotation is required is decided by the code reviewer.
+
+#### Exported API
+
+A module's exported API _must_ have the explicit type annotations that TypeScript's [`isolatedDeclarations`](https://www.typescriptlang.org/tsconfig/#isolatedDeclarations) compiler option requires, whether or not the option is enabled. This covers exported declarations, the non-`private` members of exported classes, and any other declarations that their types refer to. `isolatedDeclarations` infers types from literals (primitives, and object literals and `as const` arrays of them); most other initializers, such as an interpolated template literal, `RegExp` literal, `new` expression, call, or reference to another symbol, and most return types, including `void`, must be annotated.
+
+```ts
+// Bad: exported interpolation fails isolatedDeclarations.
+export const PATH = `/users/${id}`;
+
+export class Foo {
+  readonly Color = Color;  // Bad: public field needs a type.
+  cache = new Map<string, string>();  // Bad: public field needs a type.
+}
+```
+
+```ts
+// Good: explicit types for isolatedDeclarations.
+export const PATH: string = `/users/${id}`;
+
+export class Foo {
+  readonly Color: typeof Color = Color;
+  cache: Map<string, string> = new Map();
+  private index = new Map<string, number>();  // OK: private field.
+}
+```
 
 #### Return types
 
-Whether to include return type annotations for functions and methods is up to the code author. Reviewers _may_ ask for annotations to clarify complex return types that are hard to understand. Projects _may_ have a local policy to always require return types, but this is not a general TypeScript style requirement.
+A module's exported API _must_ declare the return types that [`isolatedDeclarations`](#isolated-declarations) requires, including `void`.
+
+```ts
+export function logMessage(message: string): void { ... }
+export function isEnabled() { return true; }  // OK: no annotation needed.
+
+export class Foo {
+  dispose(): void { ... }
+  private helper() { ... }  // OK: private method.
+}
+```
+
+```ts
+export function logMessage(message: string) { ... }  // Bad: needs `: void`.
+```
+
+For all other functions and methods, whether to include return type annotations is up to the code author. Reviewers _may_ ask for annotations to clarify complex return types that are hard to understand. Projects _may_ have a local policy to always require return types, but this is not a general TypeScript style requirement.
 
 There are two benefits to explicitly typing out the implicit return values of functions and methods:
 
@@ -3089,7 +3141,7 @@ For non-exported symbols, sometimes the name and type of the function or paramet
    * POSTs the request to start coffee brewing.
    * @param amountLitres The amount to brew. Must fit the pot size!
    */
-  brew(amountLitres: number, logger: Logger) {
+  brew(amountLitres: number, logger: Logger): Promise<PotStatus> {
     // ...
   }
   ```
