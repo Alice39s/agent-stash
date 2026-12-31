@@ -1,4 +1,4 @@
-import { sessionPrompts, type PromptEvent } from "../prompts.ts";
+import { promptOf, sessionPrompts, type PromptEvent } from "../prompts.ts";
 import {
   createPromptHistory,
   type HistorySource,
@@ -16,16 +16,46 @@ export interface DshSessionHeader {
   readonly delegationDepth?: number;
 }
 
+interface ListMetadata {
+  readonly lastPromptAt: number | null;
+}
+
 /** 投影快照里本插件读取的两个键。 */
 export interface DshProjectionSnapshot {
   readonly values: {
-    readonly sessionListMetadata?: { readonly lastPromptAt: number | null };
+    readonly sessionListMetadata?: ListMetadata;
     readonly title?: string | null;
   };
 }
 
-/** 进程内的活跃会话，只作为投影服务的句柄使用。 */
-export type DshLiveSession = object;
+/** 活跃会话的日志位置。旧版 DSH 由会话控制器按需注册列表投影。 */
+export interface DshLiveSession {
+  readonly seq?: number;
+}
+
+type ProjectionKey = "sessionListMetadata" | "title";
+type LiveProjection = (
+  session: DshLiveSession,
+  keys: readonly ProjectionKey[],
+) => DshProjectionSnapshot;
+
+/** 新版 DSH 由同一服务读取活跃会话和缓存，旧版的冷会话缓存是单独的服务。 */
+type SessionProjections =
+  | {
+      getProjections: LiveProjection;
+      getProjectionsFromCache(
+        header: DshSessionHeader,
+        keys: readonly ProjectionKey[],
+        options?: { readonly acceptLowerFormatVersion: boolean },
+      ): DshProjectionSnapshot | undefined;
+    }
+  | {
+      cachedSnapshot(
+        session: DshLiveSession,
+        keys: readonly ProjectionKey[],
+      ): DshProjectionSnapshot | undefined;
+      snapshot: LiveProjection;
+    };
 
 /** DSH Host 上下文里本插件用到的服务。 */
 export interface DshHostContext {
@@ -34,15 +64,15 @@ export interface DshHostContext {
   readonly sessionQuery: {
     listSessions(): Promise<readonly { readonly header: DshSessionHeader }[]>;
     readSession(id: string): Promise<{ readonly events: readonly PromptEvent[] }>;
+    getListMetadata?(session: DshLiveSession): ListMetadata;
   };
   readonly sessions: { get(id: string): DshLiveSession | undefined };
-  readonly sessionProjections: {
-    cachedSnapshot(
-      session: DshLiveSession,
-      keys: readonly ProjectionKey[],
-    ): DshProjectionSnapshot | undefined;
-    snapshot(session: DshLiveSession, keys: readonly ProjectionKey[]): DshProjectionSnapshot;
-  };
+  readonly sessionProjections: SessionProjections;
+  /** Cordis 在插件卸载时解除监听。 */
+  on(
+    name: "session/event",
+    listener: (session: { readonly id: string }, event: PromptEvent) => void,
+  ): void;
   effect(execute: () => () => void, label?: string): void;
   get(name: "sessionProjectionCache"):
     | {
@@ -53,8 +83,6 @@ export interface DshHostContext {
       }
     | undefined;
 }
-
-type ProjectionKey = "sessionListMetadata" | "title";
 
 /** Host 插件声明的依赖服务。 */
 export const HOST_INJECT = [
@@ -73,18 +101,28 @@ const MAX_SESSIONS = 50;
 const MAX_ENTRIES = 500;
 
 function liveSnapshot(ctx: DshHostContext, live: DshLiveSession): DshProjectionSnapshot {
-  return (
-    ctx.sessionProjections.cachedSnapshot(live, KEYS) ?? ctx.sessionProjections.snapshot(live, KEYS)
-  );
+  const projections = ctx.sessionProjections;
+  const snapshot =
+    "getProjections" in projections
+      ? projections.getProjections(live, KEYS)
+      : (projections.cachedSnapshot(live, KEYS) ?? projections.snapshot(live, KEYS));
+  if ("error" in snapshot) throw snapshot.error;
+  return snapshot;
 }
 
-/** 活跃会话读进程内投影，冷会话读持久化的投影缓存。 */
-function snapshotOf(
+/** 冷会话只读持久化的投影缓存。 */
+function storedSnapshot(
   ctx: DshHostContext,
   header: DshSessionHeader,
 ): DshProjectionSnapshot | undefined {
-  const live = ctx.sessions.get(header.id);
-  if (live !== undefined) return liveSnapshot(ctx, live);
+  const projections = ctx.sessionProjections;
+  if ("getProjectionsFromCache" in projections) {
+    // 与 DSH 会话列表相同，较早格式的缓存只取标题。
+    return (
+      projections.getProjectionsFromCache(header, KEYS) ??
+      projections.getProjectionsFromCache(header, ["title"], { acceptLowerFormatVersion: true })
+    );
+  }
   return ctx.get("sessionProjectionCache")?.cachedSnapshot(header, KEYS);
 }
 
@@ -102,21 +140,36 @@ export function dshHistorySource(ctx: DshHostContext): HistorySource {
             (header.delegationDepth ?? 0) === 0,
         )
         .map((header): SessionInfo => {
-          const values = snapshotOf(ctx, header)?.values;
-          const stamp = values?.sessionListMetadata?.lastPromptAt;
-          const info: SessionInfo = { id: header.id, stamp, rank: stamp ?? header.createdAt };
-          if (typeof values?.title === "string") info.title = values.title;
+          const live = ctx.sessions.get(header.id);
+          const snapshot =
+            live === undefined ? storedSnapshot(ctx, header) : liveSnapshot(ctx, live);
+          const { sessionListMetadata: metadata, title } = snapshot?.values ?? {};
+          const info: SessionInfo = {
+            id: header.id,
+            stamp: metadata === undefined ? live?.seq : metadata.lastPromptAt,
+            rank: metadata?.lastPromptAt ?? header.createdAt,
+          };
+          if (typeof title === "string") info.title = title;
           return info;
         });
     },
     stamp(id) {
       const live = ctx.sessions.get(id);
-      // 冷会话的日志不会变化，它重新活跃后时间戳可读，缓存随之失效。
+      // 冷会话重新活跃后，按输入时间或日志位置检查缓存。
       if (live === undefined) return undefined;
-      return liveSnapshot(ctx, live).values.sessionListMetadata?.lastPromptAt;
+      if (ctx.sessionQuery.getListMetadata !== undefined) {
+        return ctx.sessionQuery.getListMetadata(live).lastPromptAt;
+      }
+      const metadata = liveSnapshot(ctx, live).values.sessionListMetadata;
+      return metadata === undefined ? live.seq : metadata.lastPromptAt;
     },
     async prompts(id) {
       return sessionPrompts((await ctx.sessionQuery.readSession(id)).events);
+    },
+    onPrompt(notify) {
+      ctx.on("session/event", (session, event) => {
+        if (promptOf(event) !== undefined) notify(session.id);
+      });
     },
   };
 }
