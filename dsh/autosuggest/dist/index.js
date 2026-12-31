@@ -398,32 +398,37 @@ const KEYS = ["sessionListMetadata", "title"];
 const MAX_SESSIONS = 50;
 const MAX_ENTRIES = 500;
 function liveSnapshot(ctx, live) {
-	return ctx.sessionProjections.cachedSnapshot(live, KEYS) ?? ctx.sessionProjections.snapshot(live, KEYS);
+	const projections = ctx.sessionProjections;
+	const snapshot = "getProjections" in projections ? projections.getProjections(live, KEYS) : projections.cachedSnapshot(live, KEYS) ?? projections.snapshot(live, KEYS);
+	if ("error" in snapshot) throw snapshot.error;
+	return snapshot;
 }
-function snapshotOf(ctx, header) {
-	const live = ctx.sessions.get(header.id);
-	if (live !== void 0) return liveSnapshot(ctx, live);
+function storedSnapshot(ctx, header) {
+	const projections = ctx.sessionProjections;
+	if ("getProjectionsFromCache" in projections) return projections.getProjectionsFromCache(header, KEYS) ?? projections.getProjectionsFromCache(header, ["title"], { acceptLowerFormatVersion: true });
 	return ctx.get("sessionProjectionCache")?.cachedSnapshot(header, KEYS);
 }
 function dshHistorySource(ctx) {
 	return {
 		async sessions() {
 			return (await ctx.sessionQuery.listSessions()).map((record) => record.header).filter((header) => header.cwd !== void 0 && header.origin !== "subagent" && (header.delegationDepth ?? 0) === 0).map((header) => {
-				const values = snapshotOf(ctx, header)?.values;
-				const stamp = values?.sessionListMetadata?.lastPromptAt;
+				const live = ctx.sessions.get(header.id);
+				const { sessionListMetadata: metadata, title } = (live === void 0 ? storedSnapshot(ctx, header) : liveSnapshot(ctx, live))?.values ?? {};
 				const info = {
 					id: header.id,
-					stamp,
-					rank: stamp ?? header.createdAt
+					stamp: metadata === void 0 ? live?.seq : metadata.lastPromptAt,
+					rank: metadata?.lastPromptAt ?? header.createdAt
 				};
-				if (typeof values?.title === "string") info.title = values.title;
+				if (typeof title === "string") info.title = title;
 				return info;
 			});
 		},
 		stamp(id) {
 			const live = ctx.sessions.get(id);
 			if (live === void 0) return void 0;
-			return liveSnapshot(ctx, live).values.sessionListMetadata?.lastPromptAt;
+			if (ctx.sessionQuery.getListMetadata !== void 0) return ctx.sessionQuery.getListMetadata(live).lastPromptAt;
+			const metadata = liveSnapshot(ctx, live).values.sessionListMetadata;
+			return metadata === void 0 ? live.seq : metadata.lastPromptAt;
 		},
 		async prompts(id) {
 			return sessionPrompts((await ctx.sessionQuery.readSession(id)).events);

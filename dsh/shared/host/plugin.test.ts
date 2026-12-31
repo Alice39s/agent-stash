@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { afterEach, describe, expect, test } from "vitest";
 import type { PromptEvent } from "../prompts.ts";
+import { createPromptHistory } from "./history.ts";
 import type { DshWebRoute } from "./http.ts";
 import {
   dshHistorySource,
@@ -98,6 +99,77 @@ async function serve(handler: DshWebRoute["handler"]): Promise<string> {
 }
 
 describe("dshHistorySource", () => {
+  test("reads live and stored projections through the current DSH service", async () => {
+    const live = {};
+    const ctx = fakeContext([
+      { header: header("active"), events: [], live },
+      { header: header("stored"), events: [] },
+      { header: header("older", { createdAt: 5 }), events: [] },
+      { header: header("missing"), events: [] },
+    ]);
+    const source = dshHistorySource({
+      ...ctx,
+      sessionProjections: {
+        getProjections(session, keys) {
+          expect(session).toBe(live);
+          expect(keys).toEqual(["sessionListMetadata", "title"]);
+          return metadata(40, "Active");
+        },
+        getProjectionsFromCache(record, keys, options) {
+          if (options?.acceptLowerFormatVersion) {
+            expect(keys).toEqual(["title"]);
+            return record.id === "older" ? { values: { title: "Earlier" } } : undefined;
+          }
+          expect(keys).toEqual(["sessionListMetadata", "title"]);
+          return record.id === "stored" ? metadata(20, "Stored") : undefined;
+        },
+      },
+      get() {
+        throw new Error("The projection service owns cache reads");
+      },
+    });
+    expect(await source.sessions()).toEqual([
+      { id: "active", rank: 40, stamp: 40, title: "Active" },
+      { id: "stored", rank: 20, stamp: 20, title: "Stored" },
+      { id: "older", rank: 5, stamp: undefined, title: "Earlier" },
+      { id: "missing", rank: 1, stamp: undefined },
+    ]);
+    expect(source.stamp("active")).toBe(40);
+    expect(source.stamp("stored")).toBeUndefined();
+  });
+
+  test("propagates a stopped live projection instead of using its last value", async () => {
+    const failure = new Error("title unavailable");
+    const ctx = fakeContext([{ header: header("active"), events: [], live: {} }]);
+    const source = dshHistorySource({
+      ...ctx,
+      sessionProjections: {
+        getProjections: () => ({ ...metadata(40, "Old"), error: failure }),
+        getProjectionsFromCache: () => undefined,
+      },
+    });
+    await expect(source.sessions()).rejects.toBe(failure);
+  });
+
+  test("checks live prompt changes without computing a title or opening the log", () => {
+    const live = {};
+    const ctx = fakeContext([{ header: header("active"), events: [], live }]);
+    let lastPromptAt: number | null = null;
+    const source = dshHistorySource({
+      ...ctx,
+      sessionQuery: {
+        ...ctx.sessionQuery,
+        getListMetadata(session) {
+          expect(session).toBe(live);
+          return { lastPromptAt };
+        },
+      },
+    });
+    expect(source.stamp("active")).toBeNull();
+    lastPromptAt = 30;
+    expect(source.stamp("active")).toBe(30);
+  });
+
   test("lists visible top-level sessions with their prompt time and title", async () => {
     const source = dshHistorySource(
       fakeContext([
@@ -114,6 +186,25 @@ describe("dshHistorySource", () => {
       { id: "cold", stamp: null, rank: 1 },
       { id: "uncached", stamp: undefined, rank: 7 },
     ]);
+  });
+
+  test("refreshes live history by log position when the list projection is absent", async () => {
+    const live = { seq: 2 };
+    const events = [message(1, "one")];
+    const source = dshHistorySource(
+      fakeContext([
+        { header: header("active"), live, events, snapshot: { values: { title: "Live" } } },
+      ]),
+    );
+    const history = createPromptHistory(source, { maxSessions: 2, maxEntries: 10 });
+    expect((await source.sessions())[0]?.rank).toBe(1);
+    expect(await history.session("active")).toHaveLength(1);
+    events.push(message(2, "two"));
+    live.seq++;
+    expect(await history.global()).toHaveLength(2);
+    events.push(message(3, "three"));
+    live.seq++;
+    expect(await history.session("active")).toHaveLength(3);
   });
 
   test("reads the stamp of live sessions only and extracts human prompts from the log", async () => {
