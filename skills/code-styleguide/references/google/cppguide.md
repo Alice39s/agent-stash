@@ -1,122 +1,123 @@
 # Google C++ Style Guide
 
-Source: <https://google.github.io/styleguide/cppguide.html> · google/styleguide@72372684427a (2026-11-09) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/cppguide.html> · google/styleguide@eba064479e0a (2026-12-15) · CC-BY-3.0
 
 ## Index
 
-- L123 Background
-  - L137 Goals of the Style Guide
-- L163 C++ Version
-- L171 Header Files
-  - L179 Self-contained Headers {#The_-inl.h_Files}
-  - L189 The #define Guard
-  - L204 Include What You Use
-  - L210 Forward Declarations
-  - L271 Defining Functions in Header Files {#Inline_Functions}
-  - L324 Names and Order of Includes
-- L390 Scoping
-  - L392 Namespaces
-  - L536 Internal Linkage {#Unnamed_Namespaces_and_Static_Variables}
-  - L556 Nonmember, Static Member, and Global Functions
-  - L576 Local Variables
-  - L637 Static and Global Variables
-  - L749 thread_local Variables
-- L802 Classes
-  - L806 Doing Work in Constructors
-  - L830 Implicit Conversions {#Explicit_Constructors}
-  - L880 Copyable and Movable Types {#Copy_Constructors}
-  - L960 Structs vs. Classes
-  - L974 Structs vs. Pairs and Tuples
-  - L982 Inheritance {#Multiple_Inheritance}
-  - L1012 Operator Overloading
-  - L1064 Access Control
-  - L1070 Declaration Order
-- L1089 Functions
-  - L1091 Inputs and Outputs {#Function_Parameter_Ordering} {#Output_Parameters}
-  - L1105 Write Short Functions
-  - L1115 Function Overloading
-  - L1149 Default Arguments
-  - L1173 Trailing Return Type Syntax
-- L1221 Google-Specific Magic
-  - L1225 cpplint
-- L1233 Other C++ Features
-  - L1235 Ownership and Smart Pointers
-  - L1279 Rvalue References
-  - L1310 Friends
-  - L1318 Exceptions
-  - L1350 noexcept
-  - L1376 Run-Time Type Information (RTTI)
-  - L1432 Casting
-  - L1463 Streams
-  - L1499 Preincrement and Predecrement
-  - L1519 Use of const
-  - L1553 Use of constexpr, constinit, and consteval
-  - L1573 Integer Types
-  - L1611 Floating-Point Types
-  - L1617 Architecture Portability {#64-bit_Portability}
-  - L1638 Preprocessor Macros
-  - L1671 0 and nullptr/NULL
-  - L1679 sizeof
-  - L1701 Type Deduction (including auto) {#auto}
-  - L1931 Class Template Argument Deduction
-  - L1974 Designated Initializers
-  - L2012 Lambda Expressions
-  - L2124 Template Metaprogramming
-  - L2152 Concepts and Constraints
-  - L2197 C++20 modules
-  - L2205 Coroutines
-  - L2233 Disallowed standard library features
-  - L2245 Third-party Libraries
-  - L2274 Nonstandard Extensions
-  - L2298 Aliases
-  - L2371 Switch Statements
-- L2413 Inclusive Language
-- L2417 Naming
-  - L2425 Choosing Names
-  - L2478 File Names
-  - L2495 Type Names
-  - L2517 Concept Names
-  - L2521 Variable Names
-  - L2568 Constant Names
-  - L2608 Function Names
-  - L2622 Namespace Names
-  - L2632 Enumerator Names
-  - L2654 Template Parameter Names
-  - L2658 Macro Names
-  - L2668 Aliases
-  - L2672 Exceptions to Naming Rules
-- L2686 Comments
-  - L2692 Comment Style
-  - L2698 File Comments
-  - L2712 Struct and Class Comments
-  - L2736 Function Comments
-  - L2780 Variable Comments
-  - L2806 Implementation Comments
-  - L2871 Punctuation, Spelling, and Grammar {#Punctuation,_Spelling_and_Grammar}
-  - L2879 TODO Comments
-- L2894 Formatting
-  - L2900 Line Length
-  - L2932 Non-ASCII Characters
-  - L2944 Spaces vs. Tabs
-  - L2950 Function Declarations and Definitions
-  - L3040 Lambda Expressions
-  - L3062 Floating-point Literals
-  - L3080 Function Calls
-  - L3138 Braced Initializer List Format
-  - L3172 Looping and Branching Statements {#Conditionals}
-  - L3302 Pointer and Reference Expressions and Types
-  - L3345 Boolean Expressions
-  - L3361 Return Values
-  - L3379 Variable and Array Initialization
-  - L3406 Preprocessor Directives
-  - L3435 Class Format
-  - L3473 Constructor Initializer Lists
-  - L3506 Namespace Formatting
-  - L3535 Horizontal Whitespace
-  - L3625 Vertical Whitespace
-- L3631 Exceptions to the Rules
-  - L3635 Existing Non-conformant Code
-  - L3641 Windows Code
+- L124 Background
+  - L138 Goals of the Style Guide
+- L164 C++ Version
+- L172 Header Files
+  - L180 Self-contained Headers {#The_-inl.h_Files}
+  - L190 The #define Guard
+  - L205 Include What You Use
+  - L211 Forward Declarations
+  - L272 Defining Functions in Header Files {#Inline_Functions}
+  - L325 Names and Order of Includes
+- L391 Scoping
+  - L393 Namespaces
+  - L537 Internal Linkage {#Unnamed_Namespaces_and_Static_Variables}
+  - L557 Nonmember, Static Member, and Global Functions
+  - L577 Local Variables
+  - L638 Static and Global Variables
+  - L750 thread_local Variables
+- L803 Classes
+  - L807 Doing Work in Constructors
+  - L831 Implicit Conversions {#Explicit_Constructors}
+  - L881 Copyable and Movable Types {#Copy_Constructors}
+  - L961 Structs vs. Classes
+  - L975 Structs vs. Pairs and Tuples
+  - L983 Inheritance {#Multiple_Inheritance}
+  - L1013 Operator Overloading
+  - L1065 Access Control
+  - L1071 Declaration Order
+- L1090 Functions
+  - L1092 Inputs and Outputs {#Function_Parameter_Ordering} {#Output_Parameters}
+  - L1106 Write Short Functions
+  - L1116 Function Overloading
+  - L1150 Default Arguments
+  - L1174 Trailing Return Type Syntax
+- L1222 Google-Specific Magic
+  - L1226 cpplint
+- L1234 Other C++ Features
+  - L1236 Ownership and Smart Pointers
+  - L1280 Rvalue References
+  - L1311 Friends
+  - L1319 Exceptions
+  - L1351 noexcept
+  - L1377 Run-Time Type Information (RTTI)
+  - L1433 Casting
+  - L1464 Streams
+  - L1500 Preincrement and Predecrement
+  - L1520 Use of const
+  - L1554 Use of constexpr, constinit, and consteval
+  - L1574 Integer Types
+  - L1612 Floating-Point Types
+  - L1618 Architecture Portability {#64-bit_Portability}
+  - L1639 Preprocessor Macros
+  - L1672 0 and nullptr/NULL
+  - L1680 sizeof
+  - L1702 Type Deduction (including auto) {#auto}
+  - L1932 Class Template Argument Deduction
+  - L1975 Designated Initializers
+  - L2013 Lambda Expressions
+  - L2125 Template Metaprogramming
+  - L2153 Concepts and Constraints
+  - L2198 C++20 modules
+  - L2206 Coroutines
+  - L2234 Range Factories, Adaptors, and Views
+  - L2298 Disallowed standard library features
+  - L2310 Third-party Libraries
+  - L2339 Nonstandard Extensions
+  - L2363 Aliases
+  - L2436 Switch Statements
+- L2478 Inclusive Language
+- L2482 Naming
+  - L2490 Choosing Names
+  - L2543 File Names
+  - L2560 Type Names
+  - L2582 Concept Names
+  - L2586 Variable Names
+  - L2633 Constant Names
+  - L2673 Function Names
+  - L2687 Namespace Names
+  - L2697 Enumerator Names
+  - L2719 Template Parameter Names
+  - L2723 Macro Names
+  - L2733 Aliases
+  - L2737 Exceptions to Naming Rules
+- L2751 Comments
+  - L2757 Comment Style
+  - L2763 File Comments
+  - L2777 Struct and Class Comments
+  - L2801 Function Comments
+  - L2845 Variable Comments
+  - L2871 Implementation Comments
+  - L2936 Punctuation, Spelling, and Grammar {#Punctuation,_Spelling_and_Grammar}
+  - L2944 TODO Comments
+- L2959 Formatting
+  - L2967 Line Length
+  - L3001 Non-ASCII Characters
+  - L3013 Spaces vs. Tabs
+  - L3019 Function Declarations and Definitions
+  - L3109 Lambda Expressions
+  - L3131 Floating-point Literals
+  - L3149 Function Calls
+  - L3207 Braced Initializer List Format
+  - L3241 Looping and Branching Statements {#Conditionals}
+  - L3371 Pointer and Reference Expressions and Types
+  - L3414 Boolean Expressions
+  - L3430 Return Values
+  - L3448 Variable and Array Initialization
+  - L3475 Preprocessor Directives
+  - L3504 Class Format
+  - L3542 Constructor Initializer Lists
+  - L3575 Namespace Formatting
+  - L3604 Horizontal Whitespace
+  - L3694 Vertical Whitespace
+- L3700 Exceptions to the Rules
+  - L3704 Existing Non-conformant Code
+  - L3710 Windows Code
 
 ---
 
@@ -1118,7 +1119,7 @@ Use overloaded functions (including constructors) only if a reader looking at a 
 
 ##### Definition
 
-You may write a function that takes a `const std::string&` and overload it with another that takes `const char*`. However, in this case consider `std::string_view `instead.
+You may write a function that takes a `const std::string&` and overload it with another that takes `const char*`. However, in this case consider `std::string_view` instead.
 
 ```cpp
 class MyClass {
@@ -2230,6 +2231,70 @@ In summary, designing a high-quality and interoperable coroutine library require
 
 Use only coroutine libraries that have been approved for project-wide use by your project leads. Do not roll your own promise or awaitable types.
 
+### Range Factories, Adaptors, and Views
+
+Do not use range factories or adaptors ("views"), nor define your own. Do not use the `|` (bitwise-or) operator on ranges as a "pipe" operation.
+
+##### Definition
+
+C++20 introduced range "factories" and "adaptors" (collectively known as "views"), such as `std::views::filter` and `std::views::transform`. These construct lazily-evaluated "pull"-based sequence transformations, and are often composed using `|` as a shell-style "pipe" syntax.
+
+##### Pros
+
+- Views provide a concise, declarative syntax for composing sequence transformations, avoiding verbose nested loops and boilerplate temporary variables.
+- Lazy evaluation avoids intermediate container allocations and skips unnecessary computation when only a subset of elements is consumed (e.g., if stopping after some number of items).
+- Range factories (such as `std::views::iota` or `std::views::istream`) allow representing and operating on infinite or dynamically generated sequences that cannot be stored in memory.
+
+##### Cons
+
+- Views are prone to unexpected mutation during iteration. Because many views contain cached state to satisfy iterator category requirements, iterating over a view can mutate the view object, making some views non-const iterable and causing subtle bugs if a view is iterated multiple times or across threads. (In particular, the view's `begin()` function may internally cache its result if it can't otherwise be guaranteed to be constant-time.)
+- Views have complex lifetime semantics, making them susceptible to lifetime and dangling reference bugs. Chaining views over temporary containers or capturing references in view pipelines easily results in undefined behavior.
+- Composing multiple views produces deeply nested template types. This creates substantial compile-time overhead, and generates voluminous, impenetrable compiler diagnostics when errors occur.
+- Compilers often struggle to optimize through layers of lazy iterator wrappers, frequently resulting in worse runtime performance and larger code size than simple loops or eager transformations.
+- The use of `operator|` to chain range adaptors or functions may be surprising to readers, and violates the long-standing [Operator Overloading](#Operator_Overloading) rules against operator overloading with surprising semantics (which even explicitly call out use of bitwise-or "as a shell-style pipe" as an anti-pattern).
+
+##### Decision
+
+Concretely:
+
+- Do not use anything in the `std::ranges::views` or `std::views` namespaces (e.g., `std::views::filter`, `std::views::iota`, etc.).
+- Do not use any symbols in the `std::ranges` namespace containing the word `view` in their name (e.g., `std::ranges::filter_view`, `std::ranges::view`, `std::ranges::view_interface`, etc.).
+- Do not use `operator|` with ranges to pipe ranges into functions or compose adaptors (e.g., do not write `range | func` or `func1 | func2`). Call functions using standard function call syntax.
+
+Other APIs defined in `<ranges>` or `std::ranges` are permitted. For avoidance of doubt: the use of the range-constructor `std::ranges::subrange` is permitted, even though it is implemented as a subtype of `view_interface`.
+
+To filter, transform, or process sequences of data, use standard range-based for loops, or eager algorithms (e.g. `std::ranges::transform`).
+
+```cpp
+// Do not use range views or adaptors:
+auto evens = std::views::filter(my_vector, IsEven);
+
+// Do not use operator| to pipe ranges:
+auto results = my_vector | std::views::filter(IsEven);
+
+// Do not use view types directly:
+std::ranges::filter_view evens(my_vector, IsEven);
+
+// Do not define custom view types:
+class MyView : public std::ranges::view_interface<MyView> { ... };
+```
+
+```cpp
+// Pass a container directly to an eager algorithm, with projections if needed:
+std::ranges::sort(users, {}, GetUsername);
+
+// Adapt an iterator pair into a range using subrange:
+auto sub = std::ranges::subrange(it, my_vector.end());
+std::ranges::for_each(sub, ProcessItem);
+
+// Filter and process using a normal for-loop:
+for (const auto& item : my_vector) {
+  if (IsEven(item)) {
+    ProcessItem(item);
+  }
+}
+```
+
 ### Disallowed standard library features
 
 Some modern C++ library functionality encourages coding practices that hamper readability — for example by removing checked redundancy (such as type names) that may be helpful to readers, or by encouraging template metaprogramming. Other extensions duplicate functionality available through existing mechanisms, which may lead to confusion and conversion costs.
@@ -2579,7 +2644,7 @@ All such variables with [static storage duration](http://en.cppreference.com/w/c
 ```cpp
 template <int kMaxAttempts>
 class ExponentialBackoff final {
-  static constexpr absl::string_view kLogTag = "exponential backoff";
+  static constexpr std::string_view kLogTag = "exponential backoff";
   ...
 };
 ```
@@ -2589,16 +2654,16 @@ This convention is optional for variables of other storage classes, e.g., automa
 For example:
 
 ```cpp
-void ComputeFoo(absl::string_view suffix) {
+void ComputeFoo(std::string_view suffix) {
   // Either of these is acceptable.
-  const absl::string_view kPrefix = "prefix";
-  const absl::string_view prefix = "prefix";
+  const std::string_view kPrefix = "prefix";
+  const std::string_view prefix = "prefix";
   ...
 }
 ```
 
 ```cpp
-void ComputeFoo(absl::string_view suffix) {
+void ComputeFoo(std::string_view suffix) {
   // Bad - different invocations of ComputeFoo give kCombined different values.
   const std::string kCombined = absl::StrCat(kPrefix, suffix);
   ...
@@ -2762,7 +2827,7 @@ Here is an example:
 //    std::unique_ptr<Iterator> iter = table->NewIterator();
 //    iter->Seek(start_word);
 //    return iter;
-std::unique_ptr<Iterator> GetIterator(absl::string_view start_word) const;
+std::unique_ptr<Iterator> GetIterator(std::string_view start_word) const;
 ```
 
 However, do not be unnecessarily verbose or state the completely obvious.
@@ -2895,6 +2960,8 @@ If your `TODO` is of the form "At a future date do something" make sure that you
 
 Coding style and formatting are pretty arbitrary, but a project is much easier to follow if everyone uses the same style. Individuals may not agree with every aspect of the formatting rules, and some of the rules may take some getting used to, but it is important that all project contributors follow the style rules so that they can all read and understand everyone's code easily.
 
+Formatting produced by `clang-format` using Google style is acceptable even where it deviates slightly from these rules.
+
 To help you format code correctly, we've created a [settings file for emacs](https://raw.githubusercontent.com/google/styleguide/gh-pages/google-c-style.el).
 
 ### Line Length
@@ -2928,6 +2995,8 @@ A line may exceed 80 characters if it is
 - a [header guard.](#The__define_Guard)
 
 - a using-declaration.
+
+- formatted that way by `clang-format` using Google style.
 
 ### Non-ASCII Characters
 

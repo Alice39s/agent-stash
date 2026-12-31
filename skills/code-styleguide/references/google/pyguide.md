@@ -1,6 +1,6 @@
 # Google Python Style Guide
 
-Source: <https://google.github.io/styleguide/pyguide.html> · google/styleguide@6288a45d3fdc (2026-11-12) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/pyguide.html> · google/styleguide@34f11c0910c3 (2026-12-31) · CC-BY-3.0
 
 ## Index
 
@@ -45,7 +45,7 @@ Source: <https://google.github.io/styleguide/pyguide.html> · google/styleguide@
   - L1922 3.17 Main
   - L1952 3.18 Function length
   - L1962 3.19 Type Annotations
-- L2391 4 Parting Words
+- L2403 4 Parting Words
 
 ---
 
@@ -86,7 +86,7 @@ def do_PUT(self):  # WSGI name, so pylint: disable=invalid-name
   ...
 ```
 
-`pylint` warnings are each identified by symbolic name (`empty-docstring`) Google-specific warnings start with `g-`.
+`pylint` warnings are each identified by symbolic name (`empty-docstring`). Google-specific warnings start with `g-`.
 
 If the reason for the suppression is not clear from the symbolic name, add an explanation.
 
@@ -923,8 +923,8 @@ Yes: bridgekeeper.answer(
 
      if (
          config is None
-         or 'editor.language' not in config
-         or config['editor.language'].use_spaces is False
+         or language == 'makefile'
+         or not config.get('editor.use_spaces', True)
      ):
        use_tabs()
 ```
@@ -936,8 +936,8 @@ No: bridgekeeper.answer(name="Arthur", quest=questlib.find(
     answer = a_long_line().of_chained_methods().that_eventually_provides(
         ).an_answer()
 
-    if (config is None or 'editor.language' not in config or config[
-        'editor.language'].use_spaces is False):
+    if (config is None or language == 'makefile' or not config.get(
+        'editor.use_spaces', True)):
       use_tabs()
 ```
 
@@ -1217,7 +1217,7 @@ Typical usage example:
 
 ##### 3.8.2.1 Test modules
 
-Test modules do not require module level docstrings. Class docstrings are not required on subclasses of `unittest.TestCase` and method docstrings are not required on `test_` methods in subclasses of `unittest.TestCase`. A docstring that only repeats class or method name should be omitted.
+Test modules do not require module level docstrings. Class docstrings are not required on subclasses of `unittest.TestCase` and method docstrings are not required on `test_` methods in subclasses of `unittest.TestCase`. A docstring that only repeats the class or method name should be omitted.
 
 Docstrings should be included when they provide additional information, for example, providing specifics on how the test should be run or explaining an unusual setup pattern or external dependency.
 
@@ -1855,7 +1855,7 @@ Always use a `.py` filename extension. Never use dashes.
   - private [type variables](#typing-type-var) with no constraints (e.g. `_T = TypeVar("_T")`, `_P = ParamSpec("_P")`)
   - names that match established notation in a reference paper or algorithm (see [Mathematical Notation](#math-notation))
 
-  Please be mindful not to abuse single-character naming. Generally speaking, descriptiveness should be proportional to the name's scope of visibility. For example, `i` might be a fine name for 5-line code block but within multiple nested scopes, it is likely too vague.
+  Please be mindful not to abuse single-character naming. Generally speaking, descriptiveness should be proportional to the name's scope of visibility. For example, `i` might be a fine name for a 5-line code block but within multiple nested scopes, it is likely too vague.
 
 - dashes (`-`) in any package/module name
 
@@ -1915,7 +1915,7 @@ For mathematically-heavy code, short variable names that would otherwise violate
 
 When using names based on established notation:
 
-1. Cite the source of all naming conventions, preferably with a hyperlink to academic resource itself, in a comment or docstring. If the source is not accessible, clearly document the naming conventions.
+1. Cite the source of all naming conventions, preferably with a hyperlink to the academic resource itself, in a comment or docstring. If the source is not accessible, clearly document the naming conventions.
 2. Prefer PEP 8-compliant `descriptive_names` for public APIs, which are much more likely to be encountered out of context.
 3. Use a narrowly-scoped `pylint: disable=invalid-name` directive to silence warnings. For just a few variables, use the directive as an endline comment for each one; for more, apply the directive at the beginning of a block.
 
@@ -2146,11 +2146,20 @@ def implicit_optional(a: str = None) -> str:
 You can declare aliases of complex types.
 
 - The name of an alias should be CapWorded. If the alias is used only in this module, it should be \_Private.
-- The alias should be type-annotated as `typing.TypeAlias`, to distinguish it from a non-type global variable.
+- Declare aliases with a [`type` statement](https://docs.python.org/reference/simple_stmts.html#the-type-statement) (`type _Name = ...`) or `typing.TypeAlias` (`_Name: TypeAlias = ...`).
+- Prefer `type` in new code. It needs no import, evaluates lazily for forward references, and scopes type parameters (`type Matrix[T] = ...`).
+- When wishing to use a type alias that was defined with a `type` statement in an `isinstance` check, use the alias' `__value__` attribute.
 - Do not use type aliases as a substitute for the `from module import symbol` idiom, which is [not allowed](#imports).
 
 ```python
 Yes:
+type _LossAndGradient = tuple[tf.Tensor, tf.Tensor]
+type ComplexMap[K] = Mapping[K, _LossAndGradient]
+```
+
+```python
+Yes:
+# Legacy explicit TypeAlias (prefer `type` in new code).
 from typing import TypeAlias
 
 _LossAndGradient: TypeAlias = tuple[tf.Tensor, tf.Tensor]
@@ -2162,12 +2171,15 @@ No:
 import immutabledict
 
 immutabledict = immutabledict.immutabledict
+
+# Bare assignments look like ordinary variables to readers and type checkers.
+_LossAndGradient = tuple[tf.Tensor, tf.Tensor]
 ```
 
 ```python
 # Acceptable for convenience (provided the alias is not used in a public API,
 # such as a public function's signature, of this module).
-_ShortName: TypeAlias = other_module.SignificantlyInconvenientlyLongName
+type _ShortName = other_module.SignificantlyInconvenientlyLongName
 ```
 
 #### 3.19.7 Ignoring Types
