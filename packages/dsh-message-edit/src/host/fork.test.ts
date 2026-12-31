@@ -3,11 +3,17 @@ import type { MessageEditOperation } from "../shared.ts";
 import { agentOptions, forkRequest, userMessage } from "./fork.ts";
 import { closedTurns } from "./history.ts";
 import type { SessionFormat } from "./model.ts";
+import { startVersion } from "./operation.ts";
 import { planOperation, type OperationPlan } from "./plan.ts";
 import { image, ROUTE, sessionLog, text, turnsLog } from "./testing.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const TIME = 5_000;
+const setup = () => Promise.resolve();
+function unexpectedCreation(): never {
+  throw new Error("Unexpected agent creation");
+}
+
 const MANUAL_TYPES = [
   "turn/start",
   "user/message",
@@ -158,6 +164,77 @@ describe("forkRequest boundaries", () => {
     expect(() => forkRequest(log, broken, undefined, TIME)).toThrow(
       "会话 session-source 的分支边界 99",
     );
+  });
+});
+
+describe("startVersion", () => {
+  test.each([0, 4] as const)(
+    "passes the complete format %i fork to the legacy factory",
+    async (format) => {
+      const fork = forkRequest(source(format), plan(format, EDIT_REPLY), "coder", TIME);
+      const request = { sessionId: "child", ...fork, agentOptions: ROUTE };
+      const failure = new Error("agent setup failed");
+      await expect(
+        startVersion(
+          {
+            create(options) {
+              expect(options).toEqual(request);
+              return Promise.reject(failure);
+            },
+          },
+          undefined,
+          request,
+        ),
+      ).rejects.toBe(failure);
+    },
+  );
+
+  test.each([
+    { eventSeq: 4, inherited: 0 },
+    { eventSeq: 11, inherited: 7 },
+  ])(
+    "shares $inherited events with the parent and forwards startup errors",
+    async ({ eventSeq, inherited }) => {
+      const fork = forkRequest(source(4), plan(4, { ...EDIT_REPLY, eventSeq }), "coder", TIME);
+      const data = { id: "child" };
+      const failure = new Error("agent setup failed");
+      await expect(
+        startVersion(
+          {
+            create: unexpectedCreation,
+            createFromData(received, options) {
+              expect(received).toBe(data);
+              expect(options).toEqual({ mode: "create", agentOptions: ROUTE, setup });
+              return Promise.reject(failure);
+            },
+          },
+          {
+            create(id, meta, options) {
+              expect(id).toBe("child");
+              expect(meta).toEqual(fork.meta);
+              expect(options).toEqual({
+                seed: fork.seed,
+                inheritedEventCount: inherited,
+                parentSource: { sessionId: "session-source", endSeq: inherited },
+              });
+              return Promise.resolve(data);
+            },
+          },
+          { sessionId: "child", ...fork, agentOptions: ROUTE, setup },
+        ),
+      ).rejects.toBe(failure);
+    },
+  );
+
+  test("reports a missing session data service before opening a child", async () => {
+    const fork = forkRequest(source(4), plan(4, EDIT_REPLY), undefined, TIME);
+    await expect(
+      startVersion({ create: unexpectedCreation, createFromData: unexpectedCreation }, undefined, {
+        sessionId: "child",
+        ...fork,
+        agentOptions: ROUTE,
+      }),
+    ).rejects.toThrow("DSH 未提供 sessionData 服务");
   });
 });
 

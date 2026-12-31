@@ -1539,6 +1539,25 @@ async function rollback(undo) {
 	}
 	return failures;
 }
+/** 新版 DSH 的 `agents.create` 只启动空会话，带历史的子版本要先写入会话数据。 */
+async function startVersion(agents, sessionData, request) {
+	if (agents.createFromData === void 0) return agents.create(request);
+	const { sessionId, seed, meta, inheritedEventCount, ...start } = request;
+	if (sessionData === void 0) throw new Error(`无法从会话 ${meta.parentSession} 创建版本，DSH 未提供 sessionData 服务`);
+	if (inheritedEventCount === void 0) throw new Error(`无法从会话 ${meta.parentSession} 创建版本，缺少继承的事件数`);
+	const data = await sessionData.create(sessionId, meta, {
+		seed,
+		inheritedEventCount,
+		parentSource: {
+			sessionId: meta.parentSession,
+			endSeq: inheritedEventCount
+		}
+	});
+	return agents.createFromData(data, {
+		...start,
+		mode: "create"
+	});
+}
 async function createVersion(ctx, versions, operation, source) {
 	const log = liveSessionLog(source.session);
 	const plan = planOperation(operation, closedTurns(log.view));
@@ -1549,11 +1568,9 @@ async function createVersion(ctx, versions, operation, source) {
 	const childId = `session-${crypto.randomUUID()}`;
 	const undo = [];
 	try {
-		const child = await ctx.agents.create({
+		const child = await startVersion(ctx.agents, ctx.get("sessionData"), {
 			sessionId: childId,
-			seed: fork.seed,
-			meta: fork.meta,
-			...fork.inheritedEventCount === void 0 ? {} : { inheritedEventCount: fork.inheritedEventCount },
+			...fork,
 			agentOptions: options,
 			...preset === void 0 ? {} : { setup: preset.setup }
 		});
@@ -1777,11 +1794,10 @@ const VERSION_DOMAIN = {
 /**
 * Message Edit 的 Host 半边：把消息编辑、重新生成与重试做成可撤销的会话版本分支。
 *
-* 同一份产物运行在 DSH 0.1.0-rc.3 与 DSH Desktop 0.2.1-rc.3 上：`inject` 只列两版都有的 Service，
-* 版本记录存在 storageDomain 里，会话日志只含 DSH 内置事件。
+* `inject` 只列各版共有的服务。版本记录存在 storageDomain 里，会话日志只含 DSH 内置事件。
 */
 const name = "agent-stash-message-edit";
-/** `agentPresets` 不在这里：两版由不同的包提供，部署也可能没有它，用到时经 `ctx.get` 读取。 */
+/** `agentPresets` 和 `sessionData` 随部署或版本变化，用到时经 `ctx.get` 读取。 */
 const inject = [
 	"sessions",
 	"agents",

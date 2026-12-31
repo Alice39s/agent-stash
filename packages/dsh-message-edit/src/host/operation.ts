@@ -4,7 +4,15 @@
  */
 import type { MessageEditOperation, MessageEditOperationResult } from "../shared.ts";
 import { liveSessionLog, storedSessionLog } from "./dsh-read.ts";
-import type { DshAgent, DshAgentScope, MessageEditContext } from "./dsh.ts";
+import type {
+  DshAgent,
+  DshAgentHandle,
+  DshAgentRegistry,
+  DshAgentScope,
+  DshCreateAgentOptions,
+  DshSessionDataService,
+  MessageEditContext,
+} from "./dsh.ts";
 import { conflictError } from "./errors.ts";
 import { agentOptions, forkRequest, userMessage } from "./fork.ts";
 import { closedTurns, latestRoute, sessionPreset } from "./history.ts";
@@ -81,6 +89,29 @@ async function rollback(undo: readonly Undo[]): Promise<Error[]> {
   return failures;
 }
 
+/** 新版 DSH 的 `agents.create` 只启动空会话，带历史的子版本要先写入会话数据。 */
+export async function startVersion(
+  agents: Pick<DshAgentRegistry, "create" | "createFromData">,
+  sessionData: DshSessionDataService | undefined,
+  request: DshCreateAgentOptions,
+): Promise<DshAgentHandle> {
+  if (agents.createFromData === undefined) return agents.create(request);
+  const { sessionId, seed, meta, inheritedEventCount, ...start } = request;
+  if (sessionData === undefined) {
+    throw new Error(`无法从会话 ${meta.parentSession} 创建版本，DSH 未提供 sessionData 服务`);
+  }
+  if (inheritedEventCount === undefined) {
+    throw new Error(`无法从会话 ${meta.parentSession} 创建版本，缺少继承的事件数`);
+  }
+  const data = await sessionData.create(sessionId, meta, {
+    seed,
+    inheritedEventCount,
+    parentSource: { sessionId: meta.parentSession, endSeq: inheritedEventCount },
+  });
+  // 0.3.0-rc.3 要求传 mode。调用后即使启动失败，数据也由 DSH 负责关闭。
+  return agents.createFromData(data, { ...start, mode: "create" });
+}
+
 async function createVersion(
   ctx: MessageEditContext,
   versions: VersionTable,
@@ -96,13 +127,9 @@ async function createVersion(
   const childId = `session-${crypto.randomUUID()}`;
   const undo: Undo[] = [];
   try {
-    const child = await ctx.agents.create({
+    const child = await startVersion(ctx.agents, ctx.get("sessionData"), {
       sessionId: childId,
-      seed: fork.seed,
-      meta: fork.meta,
-      ...(fork.inheritedEventCount === undefined
-        ? {}
-        : { inheritedEventCount: fork.inheritedEventCount }),
+      ...fork,
       agentOptions: options,
       ...(preset === undefined ? {} : { setup: preset.setup }),
     });

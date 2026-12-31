@@ -105,20 +105,43 @@ export type DshForkMeta = {
   readonly agentPreset?: string;
 } & ({ readonly seedLength: number } | { readonly isSeeded: true });
 
-export interface DshCreateAgentOptions {
+/** 新建空会话与从已有数据启动 Agent 共用的选项。 */
+export interface DshAgentStartOptions {
+  readonly agentOptions: DshAgentOptions;
+  readonly setup?: (agentScope: DshAgentScope) => Promise<void>;
+}
+
+export interface DshCreateAgentOptions extends DshAgentStartOptions {
   readonly sessionId: string;
   readonly seed: readonly DshSessionEvent[];
   readonly meta: DshForkMeta;
   /** 0.2.1-rc.3：继承前缀的长度，`meta.isSeeded` 为真时必填。 */
   readonly inheritedEventCount?: number;
-  readonly agentOptions: DshAgentOptions;
-  readonly setup?: (agentScope: DshAgentScope) => Promise<void>;
+}
+
+/** 可写的会话数据，创建后直接交给 Agent 接管。 */
+export type DshSessionData = object;
+
+export interface DshSessionDataService {
+  create(
+    sessionId: string,
+    meta: DshForkMeta,
+    options: {
+      readonly seed: readonly DshSessionEvent[];
+      readonly inheritedEventCount: number;
+      readonly parentSource: { readonly sessionId: string; readonly endSeq: number };
+    },
+  ): Promise<DshSessionData>;
 }
 
 /** `ctx.agents`。 */
 export interface DshAgentRegistry {
   get(id: string): DshAgent | undefined;
   create(options: DshCreateAgentOptions): Promise<DshAgentHandle>;
+  createFromData?(
+    data: DshSessionData,
+    options: DshAgentStartOptions & { readonly mode: "create" },
+  ): Promise<DshAgentHandle>;
   resume(options: {
     readonly resumeSessionId: string;
     readonly agentOptions: DshAgentOptions;
@@ -246,7 +269,7 @@ export interface DshLogger {
 /** effect 产出的清理函数。 */
 export type DshDisposer = () => void | Promise<void>;
 
-/** 插件的 Cordis Context：`inject` 列出的 Service，外加可选的 `agentPresets`。 */
+/** 插件的 Cordis Context。按版本或部署提供的服务由 `get` 读取。 */
 export interface MessageEditContext {
   readonly sessions: DshSessionStore;
   readonly agents: DshAgentRegistry;
@@ -257,6 +280,7 @@ export interface MessageEditContext {
   readonly connection: DshHostConnection;
   readonly logger: DshLogger;
   get(name: "agentPresets"): DshAgentPresets | undefined;
+  get(name: "sessionData"): DshSessionDataService | undefined;
   /** 异步生成器每产出一个清理函数就登记一个；插件卸载或 effect 失败时逆序执行。 */
   effect(execute: () => AsyncIterable<DshDisposer>, label: string): PromiseLike<DshDisposer>;
 }
