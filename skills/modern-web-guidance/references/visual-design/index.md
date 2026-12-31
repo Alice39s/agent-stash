@@ -7,10 +7,11 @@
 | [browser-ui-theming](browser-ui-theming.md) | Theme browser-generated UI such as text selection, scrollbars, form controls, and pickers with CSS instead of re-creating it with custom elements. | 1052 | - |
 | [color](color.md) | Color guidance for the web, including contrast requirements, light and dark color schemes, Forced Colors Mode, and generating tints and shades from a base color. | 1192 | - |
 | [complex-shapes](complex-shapes.md) | Clip elements and their content to any free-form shape, like a symbol, brush stroke, or organic texture for more expressive designs. | 956 | - |
-| [contrast-color](contrast-color.md) | Select a readable text color with sufficient contrast on a dynamic background color. | 1965 | - |
-| [custom-text-decorations](custom-text-decorations.md) | Add text decorations such as underlines, overlines, strikethroughs, or entirely custom shapes, with reveal animations, custom offsets and end insets, and flexible ink skipping. | 4361 | Volatile (text-decoration-skip-spaces) |
+| [contrast-color](contrast-color.md) | Select a readable text color with sufficient contrast on a dynamic background color. | 2270 | - |
+| [custom-text-decorations](custom-text-decorations.md) | Add text decorations such as underlines, overlines, strikethroughs, or entirely custom shapes, with reveal animations, custom offsets and end insets, and flexible ink skipping. | 4394 | Volatile (text-decoration-skip-spaces) |
 | [customize-scrollbar-color-and-thickness](customize-scrollbar-color-and-thickness.md) | Customize the color or thickness of a scrollbar | 796 | - |
 | [dark-mode](dark-mode.md) | Implement dark mode support in a way that respects the user's light/dark theme preference and adapts browser UI (e.g. scrollbars, form controls, etc) | 4463 | - |
+| [element-shape](element-shape.md) | Give elements non-rectangular shapes such as triangles, circles, ellipses, polygons, and more, in a way that follows borders, shadows, and hit-testing. | 5563 | - |
 | [equal-width-text-lines](equal-width-text-lines.md) | Make every line of a multi-line heading or lockup span the same width, as in poster-style or stacked-headline typography. Unlike justified text, the text itself is sized to the width rather than the spacing stretched | 1653 | - |
 | [export-html-media-from-canvas](export-html-media-from-canvas.md) | Capture and export dynamic HTML content as images or video frames from within canvas. | 3980 | Volatile (canvas-html) |
 | [expose-canvas-content-to-browser-features](expose-canvas-content-to-browser-features.md) | Expose content rendered in a canvas to browser features like assistive technologies, translation, or reading mode. | 4688 | Volatile (canvas-html) |
