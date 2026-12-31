@@ -5,6 +5,7 @@ import {
   closedTurns,
   editableMessages,
   latestRoute,
+  resumeRoute,
   retryableTurns,
   sessionPreset,
 } from "./history.ts";
@@ -175,6 +176,34 @@ describe("latestRoute", () => {
 
   test("returns undefined before any request", () => {
     expect(latestRoute([])).toBeUndefined();
+  });
+});
+
+describe("resumeRoute", () => {
+  test("recovers the route of an edited first reply without a request header", () => {
+    const events = numbered(
+      turnDrafts(4, { turn: 0, prompt: [text("问")], reply: [text("改后")] }).filter(
+        (event) => event.type !== "request/header",
+      ),
+    );
+    const log = view(events);
+    expect(latestRoute(log)).toBeUndefined();
+    expect(resumeRoute(log)).toEqual(ROUTE);
+  });
+
+  test("keeps the full request configuration ahead of a manual reply", () => {
+    const route = { provider: "p", model: "m", maxTokens: 256, reasoningEffort: "high" };
+    const events = numbered([
+      { type: "request/header", data: { header: { config: route }, reason: "initial" } },
+      ...turnDrafts(4, { turn: 1, prompt: [text("问")], reply: [text("修改")] }).filter(
+        (event) => event.type !== "request/header",
+      ),
+    ]);
+    expect(resumeRoute(view(events))).toEqual(route);
+  });
+
+  test("leaves a log without a request or assistant route unresolved", () => {
+    expect(resumeRoute([])).toBeUndefined();
   });
 });
 

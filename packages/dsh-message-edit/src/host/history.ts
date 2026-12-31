@@ -134,6 +134,16 @@ export function latestRoute(view: readonly LogEvent[]): ModelRoute | undefined {
   return view.findLast((event) => event.type === "request/header")?.route;
 }
 
+/** 编辑首轮回复生成的版本可能没有模型请求。恢复时从助手消息取回提供商和模型。 */
+export function resumeRoute(view: readonly LogEvent[]): ModelRoute | undefined {
+  const route = latestRoute(view);
+  if (route !== undefined) return route;
+  const reply = view.findLast((event) => event.type === "assistant/message");
+  if (reply === undefined) return undefined;
+  const { provider, model } = reply.message;
+  return { provider, model };
+}
+
 /** 会话实际使用的 Agent 预设：最近一次切换优先，否则是 header 记录的创建时预设。 */
 export function sessionPreset(
   view: readonly LogEvent[],

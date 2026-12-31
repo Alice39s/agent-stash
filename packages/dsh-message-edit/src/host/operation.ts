@@ -15,7 +15,7 @@ import type {
 } from "./dsh.ts";
 import { conflictError } from "./errors.ts";
 import { agentOptions, forkRequest, userMessage } from "./fork.ts";
-import { closedTurns, latestRoute, sessionPreset } from "./history.ts";
+import { closedTurns, latestRoute, resumeRoute, sessionPreset } from "./history.ts";
 import { planOperation } from "./plan.ts";
 import type { VersionTable } from "./version-store.ts";
 
@@ -48,7 +48,7 @@ async function withSourceAgent<T>(
   const stored = storedSessionLog(await ctx.sessionQuery.readSession(sessionId));
   const handle = await ctx.agents.resume({
     resumeSessionId: sessionId,
-    agentOptions: agentOptions(sessionId, stored.format, latestRoute(stored.view), undefined),
+    agentOptions: agentOptions(sessionId, stored.format, resumeRoute(stored.view), undefined),
   });
   try {
     return await duringMaintenance(handle.agent, sessionId, () => task(handle.agent));

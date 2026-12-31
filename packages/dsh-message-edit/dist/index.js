@@ -1369,6 +1369,18 @@ function retryableTurns(turns) {
 function latestRoute(view) {
 	return view.findLast((event) => event.type === "request/header")?.route;
 }
+/** 编辑首轮回复生成的版本可能没有模型请求。恢复时从助手消息取回提供商和模型。 */
+function resumeRoute(view) {
+	const route = latestRoute(view);
+	if (route !== void 0) return route;
+	const reply = view.findLast((event) => event.type === "assistant/message");
+	if (reply === void 0) return void 0;
+	const { provider, model } = reply.message;
+	return {
+		provider,
+		model
+	};
+}
 /** 会话实际使用的 Agent 预设：最近一次切换优先，否则是 header 记录的创建时预设。 */
 function sessionPreset(view, headerPreset) {
 	const selected = view.findLast((event) => event.type === "agent-preset/selected");
@@ -1509,7 +1521,7 @@ async function withSourceAgent(ctx, sessionId, task) {
 	const stored = storedSessionLog(await ctx.sessionQuery.readSession(sessionId));
 	const handle = await ctx.agents.resume({
 		resumeSessionId: sessionId,
-		agentOptions: agentOptions(sessionId, stored.format, latestRoute(stored.view), void 0)
+		agentOptions: agentOptions(sessionId, stored.format, resumeRoute(stored.view), void 0)
 	});
 	try {
 		return await duringMaintenance(handle.agent, sessionId, () => task(handle.agent));
