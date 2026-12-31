@@ -47,6 +47,19 @@ describe("createPromptHistory", () => {
     expect(source.reads).toEqual(["s1", "s1"]);
   });
 
+  test("refreshes once when a closed session loses its live history stamp", async () => {
+    const session: FakeSession = { id: "s1", stamp: 2, rank: 1, prompts: [prompt("a", 10)] };
+    const source = fakeSource([session]);
+    const history = createPromptHistory(source, { maxSessions: 10, maxEntries: 10 });
+
+    expect(await history.session("s1")).toHaveLength(1);
+    session.prompts.push(prompt("b", 20));
+    session.stamp = undefined;
+    expect((await history.global()).map((entry) => entry.text)).toEqual(["b", "a"]);
+    expect(await history.session("s1")).toHaveLength(2);
+    expect(source.reads).toEqual(["s1", "s1"]);
+  });
+
   test("shares one read between concurrent requests", async () => {
     const source = fakeSource([{ id: "s1", stamp: 1, rank: 1, prompts: [prompt("a", 1)] }]);
     const history = createPromptHistory(source, { maxSessions: 10, maxEntries: 10 });

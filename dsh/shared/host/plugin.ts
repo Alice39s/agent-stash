@@ -1,4 +1,4 @@
-import { sessionPrompts, type PromptEvent } from "../prompts.ts";
+import { promptOf, sessionPrompts, type PromptEvent } from "../prompts.ts";
 import {
   createPromptHistory,
   type HistorySource,
@@ -68,6 +68,11 @@ export interface DshHostContext {
   };
   readonly sessions: { get(id: string): DshLiveSession | undefined };
   readonly sessionProjections: SessionProjections;
+  /** Cordis 在插件卸载时解除监听。 */
+  on(
+    name: "session/event",
+    listener: (session: { readonly id: string }, event: PromptEvent) => void,
+  ): void;
   effect(execute: () => () => void, label?: string): void;
   get(name: "sessionProjectionCache"):
     | {
@@ -160,6 +165,11 @@ export function dshHistorySource(ctx: DshHostContext): HistorySource {
     },
     async prompts(id) {
       return sessionPrompts((await ctx.sessionQuery.readSession(id)).events);
+    },
+    onPrompt(notify) {
+      ctx.on("session/event", (session, event) => {
+        if (promptOf(event) !== undefined) notify(session.id);
+      });
     },
   };
 }

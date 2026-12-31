@@ -23,6 +23,8 @@ export interface HistorySource {
   stamp(id: string): number | null | undefined;
   /** 从会话日志读取全部人工 Prompt，按日志顺序。 */
   prompts(id: string): Promise<SessionPrompt[]>;
+  /** 同一时刻可以收到多条 Prompt，单靠时间戳无法区分。 */
+  onPrompt?(notify: (id: string) => void): void;
 }
 
 export interface PromptHistoryLimits {
@@ -52,10 +54,11 @@ export function createPromptHistory(
   limits: PromptHistoryLimits,
 ): PromptHistory {
   const cache = new Map<string, CacheEntry>();
+  source.onPrompt?.((id) => cache.delete(id));
 
   function read(id: string, stamp: number | null | undefined): Promise<readonly SessionPrompt[]> {
     const cached = cache.get(id);
-    if (cached !== undefined && (stamp === undefined || cached.stamp === stamp)) {
+    if (cached !== undefined && cached.stamp === stamp) {
       return cached.prompts;
     }
     const prompts = source.prompts(id);

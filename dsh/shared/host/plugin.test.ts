@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { afterEach, describe, expect, test } from "vitest";
 import type { PromptEvent } from "../prompts.ts";
@@ -28,11 +29,15 @@ interface FakeSession {
   snapshot?: DshProjectionSnapshot;
 }
 
-function fakeContext(sessions: FakeSession[]): DshHostContext & { routes: DshWebRoute[] } {
+function fakeContext(
+  sessions: FakeSession[],
+  events = new EventEmitter(),
+): DshHostContext & { routes: DshWebRoute[] } {
   const routes: DshWebRoute[] = [];
   const byLive = (live: object) => sessions.find((session) => session.live === live);
   return {
     routes,
+    on: events.on.bind(events),
     webServer: {
       register(route) {
         routes.push(route);
@@ -205,6 +210,27 @@ describe("dshHistorySource", () => {
     events.push(message(3, "three"));
     live.seq++;
     expect(await history.session("active")).toHaveLength(3);
+  });
+
+  test("refreshes after a prompt with the same timestamp even if the session closes", async () => {
+    const events = new EventEmitter();
+    const session: FakeSession = {
+      header: header("active"),
+      live: { seq: 2 },
+      events: [message(1, "one")],
+      snapshot: metadata(10),
+    };
+    const source = dshHistorySource(fakeContext([session], events));
+    const history = createPromptHistory(source, { maxSessions: 2, maxEntries: 10 });
+    const first = await history.session("active");
+    events.emit("session/event", session.header, message(2, "internal", "goal"));
+    expect(await history.session("active")).toBe(first);
+
+    const next = { ...message(3, "two"), time: 10 };
+    session.events.push(next);
+    events.emit("session/event", session.header, next);
+    delete session.live;
+    expect((await history.global()).map((item) => item.text).toSorted()).toEqual(["one", "two"]);
   });
 
   test("reads the stamp of live sessions only and extracts human prompts from the log", async () => {

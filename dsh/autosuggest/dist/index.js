@@ -334,9 +334,10 @@ function mergeGlobalPrompts(lists, limit) {
 //#region dsh/shared/host/history.ts
 function createPromptHistory(source, limits) {
 	const cache = /* @__PURE__ */ new Map();
+	source.onPrompt?.((id) => cache.delete(id));
 	function read(id, stamp) {
 		const cached = cache.get(id);
-		if (cached !== void 0 && (stamp === void 0 || cached.stamp === stamp)) return cached.prompts;
+		if (cached !== void 0 && cached.stamp === stamp) return cached.prompts;
 		const prompts = source.prompts(id);
 		const entry = {
 			stamp,
@@ -432,6 +433,11 @@ function dshHistorySource(ctx) {
 		},
 		async prompts(id) {
 			return sessionPrompts((await ctx.sessionQuery.readSession(id)).events);
+		},
+		onPrompt(notify) {
+			ctx.on("session/event", (session, event) => {
+				if (promptOf(event) !== void 0) notify(session.id);
+			});
 		}
 	};
 }
