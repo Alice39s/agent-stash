@@ -4240,6 +4240,12 @@ function checkDraft(text, pack, proposal) {
 		cautions: CAUTION.filter(([pattern]) => pattern.test(joined)).map(([, label]) => label)
 	};
 }
+const EMPTY_USAGE = {
+	inputTokens: 0,
+	cacheReadTokens: 0,
+	cacheWriteTokens: 0,
+	outputTokens: 0
+};
 /**
 * 发起一次独立的模型请求并收集文本。
 * @param llm - DSH 的模型服务。
@@ -4248,17 +4254,13 @@ function checkDraft(text, pack, proposal) {
 * @param maxTokens - 输出上限。
 * @param signal - 超时与插件卸载共用的取消信号。
 * @param onProgress - 每收到一个推理或正文分块调用一次。
+* @param onUsage - 收到用量时立即记下，流随后中断或截断也能计入统计。
 * @returns 最后一个文本块与用量。
 */
-async function complete(llm, route, system, prompt, maxTokens, signal, onProgress) {
+async function complete(llm, route, system, prompt, maxTokens, signal, onProgress, onUsage) {
 	const texts = /* @__PURE__ */ new Map();
 	let chars = 0;
-	let usage = {
-		inputTokens: 0,
-		cacheReadTokens: 0,
-		cacheWriteTokens: 0,
-		outputTokens: 0
-	};
+	let usage = EMPTY_USAGE;
 	let finish = null;
 	try {
 		const stream = llm.stream({
@@ -4281,13 +4283,15 @@ async function complete(llm, route, system, prompt, maxTokens, signal, onProgres
 			chars += chunk.text.length;
 			onProgress("writing", chars);
 		} else if (chunk.type === "reasoning-delta") onProgress("thinking", chars);
-		else if (chunk.type === "usage") usage = {
-			inputTokens: chunk.usage.inputTokens,
-			cacheReadTokens: chunk.usage.cacheReadTokens ?? 0,
-			cacheWriteTokens: chunk.usage.cacheWriteTokens ?? 0,
-			outputTokens: chunk.usage.outputTokens
-		};
-		else if (chunk.type === "finish") finish = chunk.reason;
+		else if (chunk.type === "usage") {
+			usage = {
+				inputTokens: chunk.usage.inputTokens,
+				cacheReadTokens: chunk.usage.cacheReadTokens ?? 0,
+				cacheWriteTokens: chunk.usage.cacheWriteTokens ?? 0,
+				outputTokens: chunk.usage.outputTokens
+			};
+			onUsage?.(usage);
+		} else if (chunk.type === "finish") finish = chunk.reason;
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
 		throw modelError(signal.aborted ? "timeout" : "model", message);
@@ -13482,21 +13486,13 @@ function createScout(deps) {
 	*/
 	async function recordCall(job, attempt, result, detail) {
 		const now = deps.now();
-		const used = {
-			inputTokens: attempt.completion?.inputTokens ?? 0,
-			cacheReadTokens: attempt.completion?.cacheReadTokens ?? 0,
-			cacheWriteTokens: attempt.completion?.cacheWriteTokens ?? 0,
-			outputTokens: attempt.completion?.outputTokens ?? 0
-		};
+		const used = attempt.usage;
 		const day = dayKey(now);
 		const usage = store.usage.get(day) ?? {
 			summaries: 0,
 			requested: 0,
 			failures: 0,
-			inputTokens: 0,
-			cacheReadTokens: 0,
-			cacheWriteTokens: 0,
-			outputTokens: 0,
+			...EMPTY_USAGE,
 			lastSummaryAt: 0
 		};
 		await store.usage.put(day, {
@@ -13572,8 +13568,9 @@ function createScout(deps) {
 		const signal = AbortSignal.any([deps.signal, AbortSignal.timeout(timeout * 1e3)]);
 		advance(job.key, "waiting");
 		attempt.startedAt = deps.now();
-		const completion = await complete(deps.llm, job.route, system, message, maxTokens, signal, (phase, chars) => advance(job.key, phase, chars));
-		attempt.completion = completion;
+		const completion = await complete(deps.llm, job.route, system, message, maxTokens, signal, (phase, chars) => advance(job.key, phase, chars), (usage) => {
+			attempt.usage = usage;
+		});
 		advance(job.key, "checking");
 		return completion;
 	}
@@ -13631,8 +13628,8 @@ function createScout(deps) {
 				at: now,
 				provider: job.route.provider,
 				model: job.route.model,
-				inputTokens: attempt.completion?.inputTokens ?? 0,
-				outputTokens: attempt.completion?.outputTokens ?? 0,
+				inputTokens: attempt.usage.inputTokens,
+				outputTokens: attempt.usage.outputTokens,
 				summary
 			},
 			ideas,
@@ -13672,7 +13669,7 @@ function createScout(deps) {
 	async function runModel(job) {
 		const attempt = {
 			startedAt: null,
-			completion: null
+			usage: EMPTY_USAGE
 		};
 		try {
 			advance(job.key, "preparing");
@@ -13690,8 +13687,8 @@ function createScout(deps) {
 							at: now,
 							provider: job.route.provider,
 							model: job.route.model,
-							inputTokens: attempt.completion?.inputTokens ?? 0,
-							outputTokens: attempt.completion?.outputTokens ?? 0,
+							inputTokens: attempt.usage.inputTokens,
+							outputTokens: attempt.usage.outputTokens,
 							cautions: [...cautions],
 							draft
 						},

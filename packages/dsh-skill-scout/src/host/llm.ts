@@ -702,14 +702,25 @@ export function checkDraft(
   return { draft, cautions };
 }
 
-/** 一次模型调用的结果与用量。 */
-export interface Completion {
-  readonly text: string;
+/** 模型服务上报的一次请求的用量。 */
+export interface TokenUsage {
   /** 未命中缓存的输入。 */
   readonly inputTokens: number;
   readonly cacheReadTokens: number;
   readonly cacheWriteTokens: number;
   readonly outputTokens: number;
+}
+
+export const EMPTY_USAGE: TokenUsage = {
+  inputTokens: 0,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+  outputTokens: 0,
+};
+
+/** 一次模型调用的结果与用量。 */
+export interface Completion extends TokenUsage {
+  readonly text: string;
 }
 
 /**
@@ -726,6 +737,7 @@ export type StreamProgress = (phase: "thinking" | "writing", chars: number) => v
  * @param maxTokens - 输出上限。
  * @param signal - 超时与插件卸载共用的取消信号。
  * @param onProgress - 每收到一个推理或正文分块调用一次。
+ * @param onUsage - 收到用量时立即记下，流随后中断或截断也能计入统计。
  * @returns 最后一个文本块与用量。
  */
 export async function complete(
@@ -736,15 +748,11 @@ export async function complete(
   maxTokens: number,
   signal: AbortSignal,
   onProgress: StreamProgress,
+  onUsage?: (usage: TokenUsage) => void,
 ): Promise<Completion> {
   const texts = new Map<number, string>();
   let chars = 0;
-  let usage: Omit<Completion, "text"> = {
-    inputTokens: 0,
-    cacheReadTokens: 0,
-    cacheWriteTokens: 0,
-    outputTokens: 0,
-  };
+  let usage = EMPTY_USAGE;
   let finish: { readonly kind: string; readonly failure?: { readonly message: string } } | null =
     null;
   try {
@@ -771,6 +779,7 @@ export async function complete(
           cacheWriteTokens: chunk.usage.cacheWriteTokens ?? 0,
           outputTokens: chunk.usage.outputTokens,
         };
+        onUsage?.(usage);
       } else if (chunk.type === "finish") finish = chunk.reason;
     }
   } catch (error) {

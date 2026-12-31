@@ -248,7 +248,12 @@ function releaseDraft(): string {
 const RELEASE_ANSWERS = (): Answer[] => [answerText(releaseSummary()), answerText(releaseDraft())];
 
 const truncatedDraft: Answer = async function* () {
+  yield { type: "usage", usage: { inputTokens: 40, outputTokens: 1 } };
   yield { type: "text-delta", index: 0, text: '{"description":"Partial' };
+  yield {
+    type: "usage",
+    usage: { inputTokens: 40, outputTokens: 8192, cacheReadTokens: 120, cacheWriteTokens: 30 },
+  };
   yield { type: "finish", reason: { kind: "max-tokens" } };
 };
 
@@ -987,6 +992,40 @@ describe("request progress", () => {
 });
 
 describe("model calls", () => {
+  test("counts the reported usage of a truncated draft and its manual retry separately", async () => {
+    const { scout, store, clock } = await setup(RELEASE, [
+      answerText(releaseSummary(), { inputTokens: 10, outputTokens: 20 }),
+      truncatedDraft,
+      answerText(releaseDraft(), { inputTokens: 50, outputTokens: 200 }),
+    ]);
+    await scout.scan();
+    const id = await approve(scout, only(store).id);
+    const draftCalls = () =>
+      [...store.calls.entries()].map(([, call]) => call).filter((call) => call.stage === "draft");
+    expect(draftCalls()).toMatchObject([
+      {
+        result: "failed",
+        inputTokens: 40,
+        outputTokens: 8192,
+        cacheReadTokens: 120,
+        cacheWriteTokens: 30,
+      },
+    ]);
+    clock.now += MINUTE;
+    scout.draftNow(id);
+    await scout.idle();
+    expect(idea(store).draft).toMatchObject({ inputTokens: 50, outputTokens: 200 });
+    expect(draftCalls()).toHaveLength(2);
+    expect(store.usage.get(dayKey(clock.now))).toMatchObject({
+      requested: 3,
+      failures: 1,
+      inputTokens: 100,
+      outputTokens: 8412,
+      cacheReadTokens: 120,
+      cacheWriteTokens: 30,
+    });
+  });
+
   test("records each model call with its result and cached tokens, and adds them to the day's usage", async () => {
     const { scout, store, clock } = await setup(RELEASE, [
       answerText(releaseSummary(), {
