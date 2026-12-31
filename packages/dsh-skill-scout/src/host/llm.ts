@@ -136,7 +136,11 @@ export type DraftStep = v.InferOutput<typeof StepSchema>;
 export type ModelFailureKind = "timeout" | "model" | "format" | "evidence" | "unsafe";
 
 /** 带类别的模型调用失败。 */
-export type ModelError = Error & { readonly kind: ModelFailureKind };
+export type ModelError = Error & {
+  readonly kind: ModelFailureKind;
+  /** 模型明确以 max-tokens 结束，区别于完整回复中的格式错误。 */
+  readonly truncated?: true;
+};
 
 /**
  * 构造一个模型调用失败。
@@ -779,7 +783,9 @@ export async function complete(
     throw modelError(signal.aborted ? "timeout" : "model", finish.failure?.message ?? "请求被取消");
   }
   if (finish.kind === "error") throw modelError("model", finish.failure?.message ?? "模型请求失败");
-  if (finish.kind === "max-tokens") throw modelError("format", "模型输出超过长度上限被截断");
+  if (finish.kind === "max-tokens") {
+    throw Object.assign(modelError("format", "模型输出超过长度上限被截断"), { truncated: true });
+  }
   const last = [...texts.entries()].toSorted((a, b) => a[0] - b[0]).at(-1)?.[1] ?? "";
   return { text: last, ...usage };
 }

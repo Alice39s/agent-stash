@@ -247,6 +247,11 @@ function releaseDraft(): string {
 /** 发布线索从摘要到草稿需要的两次回答。 */
 const RELEASE_ANSWERS = (): Answer[] => [answerText(releaseSummary()), answerText(releaseDraft())];
 
+const truncatedDraft: Answer = async function* () {
+  yield { type: "text-delta", index: 0, text: '{"description":"Partial' };
+  yield { type: "finish", reason: { kind: "max-tokens" } };
+};
+
 /**
  * 用户先请求摘要、再同意第一个 idea 生成草稿。
  * @returns 那个 idea 的 id。
@@ -648,6 +653,72 @@ describe("summary before draft", () => {
     scout.draftNow(id);
     await scout.idle();
     expect(idea(store)).toMatchObject({ state: "ready", failure: null });
+    expect(llm.calls.map((call) => call.maxTokens)).toEqual([4096, 8192, 8192]);
+  });
+
+  test("raises the output cap only for manual retries of the truncated idea", async () => {
+    const { scout, store, llm, clock } = await setup(RELEASE, [
+      answerText(suggest(RELEASE_IDEA, BUNDLE_IDEA)),
+      truncatedDraft,
+      answerText(releaseDraft()),
+      truncatedDraft,
+      answerText(releaseDraft()),
+      answerText(releaseDraft()),
+    ]);
+    await scout.scan();
+    const leadId = only(store).id;
+    const first = await approve(scout, leadId);
+    expect(idea(store)).toMatchObject({
+      state: "failed",
+      draft: null,
+      failure: { stage: "draft", kind: "format", truncated: true },
+    });
+    clock.now += DAY;
+    scout.pump();
+    await scout.idle();
+    expect(llm.calls.map((call) => call.maxTokens)).toEqual([4096, 8192]);
+
+    scout.draftNow(ideaId(leadId, 1));
+    await scout.idle();
+    expect(idea(store, 1).state).toBe("ready");
+    expect(llm.calls[2]?.maxTokens).toBe(8192);
+
+    scout.draftNow(first);
+    await scout.idle();
+    expect(idea(store).failure).toMatchObject({ truncated: true, attempts: 2 });
+    scout.draftNow(first);
+    await scout.idle();
+    expect(idea(store)).toMatchObject({ state: "ready", failure: null });
+    scout.draftNow(first);
+    await scout.idle();
+    expect(llm.calls.slice(3).map((call) => call.maxTokens)).toEqual([16384, 16384, 8192]);
+  });
+
+  test("restores the normal cap when a complete retry has an invalid trigger", async () => {
+    const invalid = JSON.stringify({
+      description: "Release a package.",
+      whenToUse: ["A release is due."],
+      prerequisites: [],
+      steps: [{ text: "Check the package." }, { text: "Bundle the package." }],
+      verification: ["Inspect the bundle."],
+      limits: [],
+    });
+    const { scout, store, llm } = await setup(RELEASE, [
+      answerText(releaseSummary()),
+      truncatedDraft,
+      answerText(invalid),
+      answerText(releaseDraft()),
+    ]);
+    await scout.scan();
+    const id = await approve(scout, only(store).id);
+    scout.draftNow(id);
+    await scout.idle();
+    expect(idea(store).failure?.message).toContain("whenToUse");
+    expect(idea(store).failure?.truncated).toBeUndefined();
+    scout.draftNow(id);
+    await scout.idle();
+    expect(idea(store).state).toBe("ready");
+    expect(llm.calls.map((call) => call.maxTokens)).toEqual([4096, 8192, 16384, 8192]);
   });
 
   test("marks the idea as drafting while the drafting model works", async () => {
@@ -1427,6 +1498,7 @@ describe("extracting what the user asks for", () => {
     expect(lead?.candidate.episodeIds).toHaveLength(2);
     expect(lead?.ideas).toHaveLength(5);
     expect(llm.calls[0]?.system).toContain("Give at most 5 ideas.");
+    expect(llm.calls[0]?.maxTokens).toBe(8192);
     expect(llm.calls[0]?.system).toContain('"signal" is "session"');
     expect(llm.calls[0]?.messages[0]?.content[0]?.text).toContain('"signal":"session"');
     const cards = inbox().items.filter((item) => item.leadId === "session:long");

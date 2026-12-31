@@ -91,6 +91,8 @@ export const FailureRecordSchema = v.object({
   stage: StageSchema,
   kind: FailureKindSchema,
   message: v.string(),
+  /** 这次草稿因输出上限被截断，手动重试时增加预算。 */
+  truncated: v.optional(v.literal(true)),
   at: v.number(),
   /** 同一阶段的连续失败次数，决定下一次自动重试摘要的等待时间。 */
   attempts: v.number(),

@@ -94,6 +94,7 @@ const SUMMARY_MAX_TOKENS = 4096;
 const EXTRACT_MAX_TOKENS = 8192;
 const EXTRACT_TIMEOUT_FACTOR = 2;
 const DRAFT_MAX_TOKENS = 8192;
+const DRAFT_RETRY_MAX_TOKENS = 16384;
 /** 各类回复通常的字数，界面据此估算进度。 */
 const EXPECTED_CHARS = { summary: 900, extract: 2000, draft: 1600 } as const;
 /** 生成草稿时一并发给模型的写作指南：证据会话能看到的这个 Skill。 */
@@ -294,9 +295,16 @@ function failureOf(
   previous: FailureRecord | null,
   now: number,
 ): FailureRecord {
-  const kind = isModelError(error) ? error.kind : "model";
+  const failure = isModelError(error) ? error : undefined;
   const attempts = previous?.stage === stage ? previous.attempts + 1 : 1;
-  return { stage, kind, message: error.message, at: now, attempts };
+  return {
+    stage,
+    kind: failure?.kind ?? "model",
+    message: error.message,
+    ...(stage === "draft" && failure?.truncated ? { truncated: true } : {}),
+    at: now,
+    attempts,
+  };
 }
 
 /** 摘要失败的线索何时可以自动重试；次数用完时返回 null。 */
@@ -1191,7 +1199,7 @@ export function createScout(deps: ScoutDeps) {
   ): Promise<{ readonly draft: Draft; readonly cautions: readonly string[] }> {
     const settings = deps.settings();
     const lead = findLead(job.leadId);
-    const { proposal } = ideaOf(lead, position);
+    const { idea, proposal } = ideaOf(lead, position);
     const improve = proposal.decision === "suggest_improve" ? proposal.skill : null;
     const { pack, existing, catalog } = await evidenceOf(lead.candidate, improve, "draft");
     if (improve !== null && !existing.has(improve)) {
@@ -1203,7 +1211,7 @@ export function createScout(deps: ScoutDeps) {
       attempt,
       draftPrompt(proposal, creator),
       draftMessage(proposal, pack),
-      DRAFT_MAX_TOKENS,
+      idea.failure?.truncated ? DRAFT_RETRY_MAX_TOKENS : DRAFT_MAX_TOKENS,
       settings.draftTimeout,
     );
     return checkDraft(completion.text, pack, proposal);

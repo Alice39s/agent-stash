@@ -4295,7 +4295,7 @@ async function complete(llm, route, system, prompt, maxTokens, signal, onProgres
 	if (finish === null) throw modelError("model", "模型流没有正常结束");
 	if (finish.kind === "aborted") throw modelError(signal.aborted ? "timeout" : "model", finish.failure?.message ?? "请求被取消");
 	if (finish.kind === "error") throw modelError("model", finish.failure?.message ?? "模型请求失败");
-	if (finish.kind === "max-tokens") throw modelError("format", "模型输出超过长度上限被截断");
+	if (finish.kind === "max-tokens") throw Object.assign(modelError("format", "模型输出超过长度上限被截断"), { truncated: true });
 	return {
 		text: [...texts.entries()].toSorted((a, b) => a[0] - b[0]).at(-1)?.[1] ?? "",
 		...usage
@@ -12600,6 +12600,8 @@ const FailureRecordSchema = /* @__PURE__ */ object({
 	stage: StageSchema,
 	kind: FailureKindSchema,
 	message: /* @__PURE__ */ string(),
+	/** 这次草稿因输出上限被截断，手动重试时增加预算。 */
+	truncated: /* @__PURE__ */ optional(/* @__PURE__ */ literal(true)),
 	at: /* @__PURE__ */ number(),
 	/** 同一阶段的连续失败次数，决定下一次自动重试摘要的等待时间。 */
 	attempts: /* @__PURE__ */ number()
@@ -12787,6 +12789,7 @@ const SUMMARY_MAX_TOKENS = 4096;
 const EXTRACT_MAX_TOKENS = 8192;
 const EXTRACT_TIMEOUT_FACTOR = 2;
 const DRAFT_MAX_TOKENS = 8192;
+const DRAFT_RETRY_MAX_TOKENS = 16384;
 /** 各类回复通常的字数，界面据此估算进度。 */
 const EXPECTED_CHARS = {
 	summary: 900,
@@ -12904,12 +12907,13 @@ function pending(lead) {
 	return lead.state === "summarized" && lead.ideas.some((idea) => idea.state === "proposed" || idea.state === "ready" || idea.state === "failed");
 }
 function failureOf(error, stage, previous, now) {
-	const kind = isModelError(error) ? error.kind : "model";
+	const failure = isModelError(error) ? error : void 0;
 	const attempts = previous?.stage === stage ? previous.attempts + 1 : 1;
 	return {
 		stage,
-		kind,
+		kind: failure?.kind ?? "model",
 		message: error.message,
+		...stage === "draft" && failure?.truncated ? { truncated: true } : {},
 		at: now,
 		attempts
 	};
@@ -13585,11 +13589,11 @@ function createScout(deps) {
 	async function draftOnce(job, position, attempt) {
 		const settings = deps.settings();
 		const lead = findLead(job.leadId);
-		const { proposal } = ideaOf(lead, position);
+		const { idea, proposal } = ideaOf(lead, position);
 		const improve = proposal.decision === "suggest_improve" ? proposal.skill : null;
 		const { pack, existing, catalog } = await evidenceOf(lead.candidate, improve, "draft");
 		if (improve !== null && !existing.has(improve)) throw modelError("evidence", `要改进的 Skill 已不存在：${improve}`);
-		return checkDraft((await call(job, attempt, draftPrompt(proposal, await creatorGuide(catalog, redactor(settings))), draftMessage(proposal, pack), DRAFT_MAX_TOKENS, settings.draftTimeout)).text, pack, proposal);
+		return checkDraft((await call(job, attempt, draftPrompt(proposal, await creatorGuide(catalog, redactor(settings))), draftMessage(proposal, pack), idea.failure?.truncated ? DRAFT_RETRY_MAX_TOKENS : DRAFT_MAX_TOKENS, settings.draftTimeout)).text, pack, proposal);
 	}
 	/** 「忽略类似」留下的屏蔽：被忽略的 idea（或被忽略的整条线索里的 idea）的 Skill 名称与标题词。 */
 	function similarBlocks(except) {
