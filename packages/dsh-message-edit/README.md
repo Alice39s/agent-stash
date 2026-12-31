@@ -4,7 +4,7 @@
 
 DeepSeek Harness（DSH）插件：编辑用户消息或助手回复、重新生成最后的回复、重试任意回合，报错或被停止的消息也能改了重发。每次改动都从该回合之前另开一个会话版本，原版本保持不变，可以切换回去。
 
-同一份构建产物支持 DSH 0.1.0-rc.3 与 DSH Desktop 0.2.1-rc.3。基于 [Moeblack/dsh-message-edit](https://github.com/Moeblack/dsh-message-edit) 0.2.3 开发。
+插件根据 DSH 提供的接口创建会话分支，兼容 DSH 0.1.0-rc.3、DSH Desktop 0.2.1-rc.3 和 DSH 0.4.0-rc.2 的会话创建方式。基于 [Moeblack/dsh-message-edit](https://github.com/Moeblack/dsh-message-edit) 0.2.3 开发。
 
 ## 安装
 
