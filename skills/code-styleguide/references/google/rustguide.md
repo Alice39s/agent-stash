@@ -1,6 +1,6 @@
 # Rust Style Guide
 
-Source: <https://google.github.io/styleguide/rustguide.html> · google/styleguide@cceb297e9367 (2026-11-06) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/rustguide.html> · google/styleguide@34f11c0910c3 (2026-12-31) · CC-BY-3.0
 
 ## Index
 
@@ -11,78 +11,78 @@ Source: <https://google.github.io/styleguide/rustguide.html> · google/styleguid
 - L145 Apply API design rules in context
 - L163 Code organization
   - L173 Prefer small crates [chrome]
-  - L193 Use flat file layout for rust_library sources [chrome]
-  - L211 Name source files and leaf modules after the primary user-defined item
-  - L221 Don’t implement APIs in non-leaf modules
-  - L235 Don’t use glob imports
-  - L266 A use statement should import items from one module
-  - L287 Prefer locally-scoped trait imports
-  - L300 Qualify calls to top-level functions with a module name
-  - L328 Type names should be imported and used unqualified
-  - L343 Use the appropriate import mechanism [chrome]
-- L347 Code formatting and aesthetics
-  - L349 Use the appropriate formatting tool
-  - L365 Opting out of automatic formatting
-- L374 Ownership and borrowing
-  - L376 Avoid Rc and Arc
-  - L388 Prefer borrows over deep copies
-- L402 Function inputs and outputs
-  - L404 Accept flexible references for immutable data
-  - L425 Iterators vs. owned collections in return types
-  - L446 Iterators vs. slices in function parameters
-  - L462 Accepting Into
-  - L476 Prefer enum over bool in APIs
-  - L482 Reporting errors
-- L523 Types
-  - L525 Newtypes versus type aliases
-  - L534 Prefer named fields over tuples and non-newtype tuple structs
-- L543 Traits
-  - L545 Add trait implementations when they become necessary
-  - L549 Implement known standard library traits instead of custom methods
-  - L557 Use #[derive()] if possible
-  - L561 Generics versus dyn Trait
-  - L578 When to define a trait versus an inherent implementation
-  - L592 Extension traits
-  - L640 Specific guidance for important traits
-  - L661 Pair important From impls with explicit constructor methods
-  - L665 Options structs should implement Default
-- L673 Concurrency
-  - L675 Handling poison
-  - L679 Don't use async / .await [chrome]
-  - L683 Don't start new threads through the Rust standard library [chrome]
-  - L687 Use fuchsia_sync::Mutex [Fuchsia]
-- L691 Macros
-- L715 Naming
-  - L717 Naming methods
-  - L725 Naming lifetimes
-  - L735 Naming generic parameters
-  - L741 Naming extension traits
-  - L745 Naming initialization functions
-  - L753 Avoid abbreviations
-- L764 When and how to write documentation
-- L826 Other Rust features
-  - L828 Unsafe code
-  - L843 No unstable features
-  - L853 Getters and setters
-  - L901 Implement expected API sets together
-  - L905 Do not access items marked #[doc(hidden)] that you don't own
-  - L909 Use const functions responsibly
-  - L917 Avoid overloading for non-mathematical purposes
-  - L921 Apply #[non_exhaustive] to publicly-exposed enums
-  - L942 Apply #[non_exhaustive] to public structs with public fields
-  - L960 #[must_use] on functions
-  - L968 #[must_use] on types
-  - L978 Do not run code before main()
-- L982 Implementation concerns
-  - L984 Don't overuse type inference
-  - L995 Prefer pattern matching over check-then-unwrap
-  - L1014 Prefer expect over unwrap
-  - L1018 Don't omit patterns on non_exhaustive enums when matching
-  - L1067 Use context strings to clarify assertions
-  - L1121 Don't use iterator combinator chains when direct iteration is clearer
-  - L1213 Don't call panic::catch_unwind
-  - L1225 Prefer format! / write! for concatenation and substitution
-- L1237 Use the right per-codebase test framework
+  - L195 Use flat file layout for rust_library sources [chrome]
+  - L213 Name source files and leaf modules after the primary user-defined item
+  - L223 Don’t implement APIs in non-leaf modules
+  - L237 Don’t use glob imports
+  - L268 A use statement should import items from one module
+  - L289 Prefer locally-scoped trait imports
+  - L302 Qualify calls to top-level functions with a module name
+  - L330 Type names should be imported and used unqualified
+  - L345 Use the appropriate import mechanism [chrome]
+- L349 Code formatting and aesthetics
+  - L351 Use the appropriate formatting tool
+  - L367 Opting out of automatic formatting
+- L376 Ownership and borrowing
+  - L378 Avoid Rc and Arc
+  - L390 Prefer borrows over deep copies
+- L404 Function inputs and outputs
+  - L406 Accept flexible references for immutable data
+  - L427 Iterators vs. owned collections in return types
+  - L448 Iterators vs. slices in function parameters
+  - L464 Accepting Into
+  - L478 Prefer enum over bool in APIs
+  - L484 Reporting errors
+- L525 Types
+  - L527 Newtypes versus type aliases
+  - L536 Prefer named fields over tuples and non-newtype tuple structs
+- L545 Traits
+  - L547 Add trait implementations when they become necessary
+  - L551 Implement known standard library traits instead of custom methods
+  - L559 Use #[derive()] if possible
+  - L563 Generics versus dyn Trait
+  - L580 When to define a trait versus an inherent implementation
+  - L594 Extension traits
+  - L642 Specific guidance for important traits
+  - L663 Pair important From impls with explicit constructor methods
+  - L667 Options structs should implement Default
+- L675 Concurrency
+  - L677 Handling poison
+  - L681 Don't use async / .await [chrome]
+  - L685 Don't start new threads through the Rust standard library [chrome]
+  - L689 Use fuchsia_sync::Mutex [Fuchsia]
+- L693 Macros
+- L717 Naming
+  - L719 Naming methods
+  - L727 Naming lifetimes
+  - L737 Naming generic parameters
+  - L743 Naming extension traits
+  - L747 Naming initialization functions
+  - L755 Avoid abbreviations
+- L766 When and how to write documentation
+- L830 Other Rust features
+  - L832 Unsafe code
+  - L849 No unstable features
+  - L859 Getters and setters
+  - L907 Implement expected API sets together
+  - L911 Do not access items marked #[doc(hidden)] that you don't own
+  - L915 Use const functions responsibly
+  - L923 Avoid overloading for non-mathematical purposes
+  - L927 Apply #[non_exhaustive] to publicly-exposed enums
+  - L948 Apply #[non_exhaustive] to public structs with public fields
+  - L966 #[must_use] on functions
+  - L974 #[must_use] on types
+  - L984 Do not run code before main()
+- L988 Implementation concerns
+  - L990 Don't overuse type inference
+  - L1001 Prefer pattern matching over check-then-unwrap
+  - L1020 Prefer expect over unwrap
+  - L1024 Don't omit patterns on non_exhaustive enums when matching
+  - L1073 Use context strings to clarify assertions
+  - L1127 Don't use iterator combinator chains when direct iteration is clearer
+  - L1219 Don't call panic::catch_unwind
+  - L1227 Prefer format! / write! for concatenation and substitution
+- L1239 Use the right per-codebase test framework
 
 ---
 
@@ -183,6 +183,8 @@ Additional considerations:
 - This rule about small crates applies equally to crates with and without submodules. First, evaluate whether the APIs need to be in the same crate, and only then consider whether submodules could help organize the APIs.
 
 - If you decide to use submodules, follow the [expected file structure](#structure).
+
+- Prefer splitting tests out from the primary source in a separate test file.
 
 Larger crates are allowed when [trait impl coherence rules](https://smallcultfollowing.com/babysteps/blog/2015/01/14/little-orphan-impls/) force multiple types and traits to be included in one library, or if you're building a large foundational library.
 
@@ -730,7 +732,7 @@ Exceptions:
 
 - Type lifetimes that are extremely generic abstractions like `Cow`.
 - It is fine to use anonymous lifetimes (`'_`) where they work.
-- Single-character lifetimes are okay when they are simply expressing the relationship between a method’s input and output, or needed for a local higher-ranked lifetime bounds (`for<'a>`). Up to two such local lifetimes are fine, if more are needed, we strongly advise you to use descriptive names.
+- Single-character lifetimes are okay when they are simply expressing the relationship between a method’s input and output, or needed for a local higher-ranked lifetime bound (`for<'a>`). Up to two such local lifetimes are fine, if more are needed, we strongly advise you to use descriptive names.
 
 ### Naming generic parameters
 
@@ -772,6 +774,8 @@ Best practices for documentation comments:
 - Always document panic cases for functions which may panic due to malformed input.
 
 - Clearly document invariants for unsafe functions and traits.
+
+- Lifetime parameters normally need no documentation: [descriptive names](#lifetimes) and the signature are enough, and restating the signature in prose is noise. Document them only when the lifetimes encode a contract that the signature alone does not explain, for example what the separate `'scope` and `'env` lifetimes of [`std::thread::scope`](https://doc.rust-lang.org/std/thread/fn.scope.html#lifetimes) each stand for. In that rare case, explain it under a `# Lifetimes` heading.
 
 - Use capitalization and punctuation.
 
@@ -833,7 +837,9 @@ If you do have to write unsafe code:
 
 - Encapsulate unsafe code in a safe abstraction and isolate it from business logic as much as possible. Ideally, unsafe code should be in a separate crate with few dependencies beyond the standard library.
 
-- Add a safety comment starting with `SAFETY:` that explains why the code is correct.
+- Write a `# Safety` doc-comment on unsafe abstractions explaining how to soundly use those abstractions.
+
+- Add a safety comment above `unsafe` blocks and impls starting with `SAFETY:` that explains why the code is correct.
 
 - Add a technical justification for unsafe code. Depending on context, this can be a justification for an individual unsafe block or a more general justification that covers an entire file or build target. The justification should answer these questions:
 
@@ -997,7 +1003,7 @@ Specific situations in which you should probably add types:
 Avoid potentially panicking operations when the input data guarantees they cannot panic. For example, instead of using `Option::unwrap` on a value known to be valid, use pattern matching to prove correctness to the compiler.
 
 ```rust
-// Good: The match arm proves to the compiler that `x` is `Some`.
+// Good: The match arm proves to the compiler that `option` is `Some`.
 // A panic is obviously not possible.
 if let Some(value) = option {
     use_value(value);
@@ -1213,10 +1219,6 @@ for v in values {
 ### Don't call `panic::catch_unwind`
 
 Use of `panic::catch_unwind` is prohibited in first-party Rust code.
-
-Exceptions:
-
-- It is acceptable as a defense in depth mechanism as long as it is never _relied_ upon for any properties. A codebase that is already attempting to avoid panics may choose to wrap critical entry points with a `catch_unwind` recovery mechanism just in case a panic slips through. Code authors must convince the reviewer that the codebase is doing most of what it can to avoid panics. This exception only applies to code that has the possibility of being run with `panic=unwind` (so this does not apply to Chrome, Android, Fuchsia).
 
 Rationale
 

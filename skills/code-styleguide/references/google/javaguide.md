@@ -1,6 +1,6 @@
 # Google Java Style Guide
 
-Source: <https://google.github.io/styleguide/javaguide.html> · google/styleguide@ab89e73079a7 (2026-11-04) · CC-BY-3.0
+Source: <https://google.github.io/styleguide/javaguide.html> · google/styleguide@34f11c0910c3 (2026-12-31) · CC-BY-3.0
 
 ## Index
 
@@ -37,8 +37,8 @@ Source: <https://google.github.io/styleguide/javaguide.html> · google/styleguid
   - L855 6.4 Finalizers: not used
 - L859 7 Javadoc
   - L861 7.1 Formatting
-  - L901 7.2 The summary fragment
-  - L909 7.3 Where Javadoc is used
+  - L903 7.2 The summary fragment
+  - L911 7.3 Where Javadoc is used
 
 ---
 
@@ -379,7 +379,7 @@ Beyond where required by the language or other style rules, and apart from withi
 3. Before any open curly brace (`{`), with two exceptions:
 
    - `@SomeAnnotation({a, b})` (no space is used)
-   - `String[][] x = {{"foo"}};` (no space is required between `{{`, by item 10 below)
+   - `String[][] x = {{"foo"}};` (no space is required between `{{`, by item 9 below)
 
 4. On both sides of any binary or ternary operator. This also applies to the following "operator-like" symbols:
 
@@ -862,7 +862,9 @@ Do not override `Object.finalize`. Finalization support is [_scheduled for remov
 
 #### 7.1.1 General form
 
-Both Markdown Javadoc and Traditional Javadoc are acceptable. Markdown Javadoc looks like this example:
+Markdown Javadoc (`///`) is strongly preferred over Traditional Javadoc (`/** ... */`). Use Markdown Javadoc for all new Javadoc comments, and prefer converting existing Traditional Javadoc comments rather than adding new ones. Avoid mixing both styles within the same file.
+
+Markdown Javadoc looks like this example:
 
 ```java
 /// Javadoc text is written here,
@@ -870,7 +872,7 @@ Both Markdown Javadoc and Traditional Javadoc are acceptable. Markdown Javadoc l
 public int method(String p1) { ... }
 ```
 
-The _basic_ formatting of Traditional Javadoc blocks is as seen in this example:
+Third party files and some legacy files may still use Traditional Javadoc, whose _basic_ formatting is as seen in this example:
 
 ```java
 /**
@@ -890,13 +892,13 @@ The basic form is always acceptable. The single-line form may be substituted whe
 
 #### 7.1.2 Paragraphs
 
-With Traditional Javadoc, one blank line—that is, a line containing only the aligned leading asterisk (`*`)—appears between paragraphs, and before the group of block tags if present. Each paragraph except the first has `<p>` immediately before the first word, with no space after it. HTML tags for other block-level elements, such as `<ul>` or `<table>`, are _not_ preceded with `<p>`.
-
 With Markdown Javadoc, paragraphs are separated as usual for Markdown, by a line that is blank apart from the leading `///`. No `<p>` is needed.
+
+With Traditional Javadoc, one blank line—that is, a line containing only the aligned leading asterisk (`*`)—appears between paragraphs, and before the group of block tags if present. Each paragraph except the first has `<p>` immediately before the first word, with no space after it. HTML tags for other block-level elements, such as `<ul>` or `<table>`, are _not_ preceded with `<p>`.
 
 #### 7.1.3 Block tags
 
-Any of the standard "block tags" that are used appear in the order `@param`, `@return`, `@throws`, `@deprecated`, and these four types never appear with an empty description. When a block tag doesn't fit on a single line, continuation lines are indented four (or more) spaces from the position of the `@` for Traditional Javadoc, and exactly two spaces for Markdown Javadoc. (A four-space indentation in Markdown is interpreted as an indented code block in some contexts.)
+Any of the standard "block tags" that are used appear in the order `@param`, `@return`, `@throws`, `@deprecated`, and these four types never appear with an empty description. When a block tag doesn't fit on a single line, continuation lines are indented exactly two spaces from the position of the `@` for Markdown Javadoc, and four (or more) spaces for Traditional Javadoc. (A four-space indentation in Markdown would be interpreted as an indented code block in some contexts.)
 
 ### 7.2 The summary fragment
 
