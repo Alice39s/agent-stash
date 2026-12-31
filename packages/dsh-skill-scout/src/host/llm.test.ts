@@ -282,6 +282,19 @@ describe("checkDraft", () => {
   const refOf = (sig: string): string =>
     [...pack.ops.entries()].find(([, op]) => op.sig === sig)?.[0] ?? "";
 
+  test("accepts a recorded command and a prose step but rejects a rewritten action", () => {
+    const ref = refOf("pnpm bundle");
+    const command = pack.ops.get(ref)?.command;
+    if (!command) throw new Error("证据包缺少打包命令");
+    const draft = (value: string) =>
+      draftOf([
+        { text: "Check the planned release." },
+        { text: "Bundle the package.", command: value, refs: [ref] },
+      ]);
+    expect(checkDraft(draft(command), pack, PROPOSAL).draft.kind).toBe("create");
+    expect(() => checkDraft(draft("<bundle-command>"), pack, PROPOSAL)).toThrow("成功记录");
+  });
+
   test("accepts a command written with another package manager than the cited run", () => {
     const text = draftOf([
       { text: "Bundle.", command: "npm run bundle", refs: [refOf("pnpm bundle")] },
@@ -371,12 +384,66 @@ describe("checkDraft", () => {
 });
 
 describe("prompts", () => {
+  test("shows valid skip, create and improve replies for the summary", () => {
+    const { candidate, episodes } = fixture();
+    const pack = buildEvidence(candidate, episodes, [], 100_000);
+    const existing = new Set(["existing-skill-name"]);
+    const examples = summaryPrompt("", "repeated")
+      .split("\n")
+      .filter((line) => line.startsWith("{"))
+      .map((line) => checkSummary(line, pack, existing, 3));
+    expect(examples).toMatchObject([
+      { decision: "skip" },
+      { decision: "suggest", ideas: [{ decision: "suggest_create" }] },
+      { decision: "suggest", ideas: [{ decision: "suggest_improve" }] },
+    ]);
+  });
+
   test("keeps the summary format when the guidance is replaced", () => {
     const prompt = summaryPrompt("Only suggest deployment workflows.", "repeated");
     expect(prompt.startsWith("Only suggest deployment workflows.")).toBe(true);
     expect(prompt).toContain('"decision":"skip"');
     expect(prompt).toContain('"decision":"suggest","ideas"');
     expect(prompt).toContain('"outline"');
+    expect(prompt).toContain('"title" up to 80');
+    expect(prompt).toContain('"found" up to 400');
+    expect(prompt).toContain('1-8 strings for "suggest_create" or 1-6 for "suggest_improve"');
+    expect(prompt).toContain("1-64 evidence IDs");
+  });
+
+  test.each([
+    { decision: "suggest_create", kind: "create", budget: 3000 },
+    { decision: "suggest_improve", kind: "improve", budget: 1800 },
+  ] as const)(
+    "gives $kind a valid example and the command rules after the writing guide",
+    ({ decision, kind, budget }) => {
+      const { candidate, episodes } = fixture();
+      const pack = buildEvidence(candidate, episodes, [], 100_000);
+      const proposal = { ...PROPOSAL, decision };
+      const prompt = draftPrompt(proposal, { dir: "guide", text: "Keep it short." });
+      const format = prompt.slice(prompt.indexOf("</skill_content>"));
+      expect(format).toContain("Copy the entire command exactly");
+      expect(format).toContain("EVIDENCE.episodes[].ops");
+      expect(format).toContain('omit "command"');
+      expect(format).toContain("redacted");
+      expect(format).toContain(`${String(budget)} visible JSON characters`);
+      expect(format).toContain("1-64");
+      expect(format).toContain("Rewrite");
+      const example = prompt.trimEnd().split("\n").at(-1) ?? "";
+      expect(checkDraft(example, pack, proposal).draft.kind).toBe(kind);
+    },
+  );
+
+  test("specifies a single trigger string and the array sizes for each draft kind", () => {
+    const create = draftPrompt(PROPOSAL, null);
+    expect(create).toContain('"description" and "whenToUse" are each a single string');
+    expect(create).toContain('"prerequisites" holds 0-6');
+    expect(create).toContain('"steps" holds 2-12');
+    expect(create).toContain('"verification" holds 1-4');
+    expect(create).toContain('"limits" holds 0-5');
+    const improve = draftPrompt({ ...PROPOSAL, decision: "suggest_improve" }, null);
+    expect(improve).toContain('"notes" holds 1-6');
+    expect(improve).not.toContain('"whenToUse"');
   });
 
   test("asks the summary for a full plan and to check corrections before deciding", () => {

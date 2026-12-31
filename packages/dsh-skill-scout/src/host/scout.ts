@@ -30,6 +30,7 @@ import {
   complete,
   draftMessage,
   draftPrompt,
+  EMPTY_USAGE,
   isModelError,
   maxIdeas,
   modelError,
@@ -41,6 +42,7 @@ import {
   type Proposal,
   type RelatedSkill,
   type Summary,
+  type TokenUsage,
 } from "./llm.ts";
 import { createSearchIndex, type SearchOptions, type SearchResult } from "./search.ts";
 import { detectCandidates, jaccard, mostCommon, tokens } from "./signals.ts";
@@ -94,6 +96,7 @@ const SUMMARY_MAX_TOKENS = 4096;
 const EXTRACT_MAX_TOKENS = 8192;
 const EXTRACT_TIMEOUT_FACTOR = 2;
 const DRAFT_MAX_TOKENS = 8192;
+const DRAFT_RETRY_MAX_TOKENS = 16384;
 /** 各类回复通常的字数，界面据此估算进度。 */
 const EXPECTED_CHARS = { summary: 900, extract: 2000, draft: 1600 } as const;
 /** 生成草稿时一并发给模型的写作指南：证据会话能看到的这个 Skill。 */
@@ -294,9 +297,16 @@ function failureOf(
   previous: FailureRecord | null,
   now: number,
 ): FailureRecord {
-  const kind = isModelError(error) ? error.kind : "model";
+  const failure = isModelError(error) ? error : undefined;
   const attempts = previous?.stage === stage ? previous.attempts + 1 : 1;
-  return { stage, kind, message: error.message, at: now, attempts };
+  return {
+    stage,
+    kind: failure?.kind ?? "model",
+    message: error.message,
+    ...(stage === "draft" && failure?.truncated ? { truncated: true } : {}),
+    at: now,
+    attempts,
+  };
 }
 
 /** 摘要失败的线索何时可以自动重试；次数用完时返回 null。 */
@@ -430,10 +440,10 @@ interface Job {
   readonly expected: number;
 }
 
-/** 一次模型请求的经过：请求发出的时间与收到的完整回复；还没发出请求时都为 null。 */
+/** 请求发出的时间与模型最近一次上报的用量。 */
 interface Attempt {
   startedAt: number | null;
-  completion: Completion | null;
+  usage: TokenUsage;
 }
 
 /** 回溯任务的内部状态。 */
@@ -1036,21 +1046,13 @@ export function createScout(deps: ScoutDeps) {
     detail: string | null,
   ): Promise<void> {
     const now = deps.now();
-    const used = {
-      inputTokens: attempt.completion?.inputTokens ?? 0,
-      cacheReadTokens: attempt.completion?.cacheReadTokens ?? 0,
-      cacheWriteTokens: attempt.completion?.cacheWriteTokens ?? 0,
-      outputTokens: attempt.completion?.outputTokens ?? 0,
-    };
+    const used = attempt.usage;
     const day = dayKey(now);
     const usage = store.usage.get(day) ?? {
       summaries: 0,
       requested: 0,
       failures: 0,
-      inputTokens: 0,
-      cacheReadTokens: 0,
-      cacheWriteTokens: 0,
-      outputTokens: 0,
+      ...EMPTY_USAGE,
       lastSummaryAt: 0,
     };
     await store.usage.put(day, {
@@ -1160,8 +1162,10 @@ export function createScout(deps: ScoutDeps) {
       maxTokens,
       signal,
       (phase, chars) => advance(job.key, phase, chars),
+      (usage) => {
+        attempt.usage = usage;
+      },
     );
-    attempt.completion = completion;
     advance(job.key, "checking");
     return completion;
   }
@@ -1191,7 +1195,7 @@ export function createScout(deps: ScoutDeps) {
   ): Promise<{ readonly draft: Draft; readonly cautions: readonly string[] }> {
     const settings = deps.settings();
     const lead = findLead(job.leadId);
-    const { proposal } = ideaOf(lead, position);
+    const { idea, proposal } = ideaOf(lead, position);
     const improve = proposal.decision === "suggest_improve" ? proposal.skill : null;
     const { pack, existing, catalog } = await evidenceOf(lead.candidate, improve, "draft");
     if (improve !== null && !existing.has(improve)) {
@@ -1203,7 +1207,7 @@ export function createScout(deps: ScoutDeps) {
       attempt,
       draftPrompt(proposal, creator),
       draftMessage(proposal, pack),
-      DRAFT_MAX_TOKENS,
+      idea.failure?.truncated ? DRAFT_RETRY_MAX_TOKENS : DRAFT_MAX_TOKENS,
       settings.draftTimeout,
     );
     return checkDraft(completion.text, pack, proposal);
@@ -1252,8 +1256,8 @@ export function createScout(deps: ScoutDeps) {
         at: now,
         provider: job.route.provider,
         model: job.route.model,
-        inputTokens: attempt.completion?.inputTokens ?? 0,
-        outputTokens: attempt.completion?.outputTokens ?? 0,
+        inputTokens: attempt.usage.inputTokens,
+        outputTokens: attempt.usage.outputTokens,
         summary,
       },
       ideas,
@@ -1299,7 +1303,7 @@ export function createScout(deps: ScoutDeps) {
 
   /** 运行一次摘要或草稿并保存结果；失败记录在线索或 idea 上。从不拒绝。 */
   async function runModel(job: Job): Promise<void> {
-    const attempt: Attempt = { startedAt: null, completion: null };
+    const attempt: Attempt = { startedAt: null, usage: EMPTY_USAGE };
     try {
       advance(job.key, "preparing");
       try {
@@ -1321,8 +1325,8 @@ export function createScout(deps: ScoutDeps) {
               at: now,
               provider: job.route.provider,
               model: job.route.model,
-              inputTokens: attempt.completion?.inputTokens ?? 0,
-              outputTokens: attempt.completion?.outputTokens ?? 0,
+              inputTokens: attempt.usage.inputTokens,
+              outputTokens: attempt.usage.outputTokens,
               cautions: [...cautions],
               draft,
             },
