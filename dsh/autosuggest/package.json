@@ -1,12 +1,13 @@
 {
   "name": "@agent-stash/dsh-autosuggest",
   "version": "0.2.1",
-  "description": "Complete the DeepSeek Harness composer from global prompt history, zsh-autosuggestions style",
+  "description": "Complete prompts from DeepSeek Harness history and optionally suggest a follow-up after each turn",
   "keywords": [
     "autosuggest",
     "deepseek-harness",
     "dsh-plugin",
-    "prompt-history"
+    "prompt-history",
+    "prompt-prediction"
   ],
   "homepage": "https://github.com/Alice39s/agent-stash/tree/main/dsh/autosuggest#readme",
   "bugs": "https://github.com/Alice39s/agent-stash/issues",

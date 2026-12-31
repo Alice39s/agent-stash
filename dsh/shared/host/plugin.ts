@@ -71,7 +71,10 @@ export interface DshHostContext {
   /** Cordis 在插件卸载时解除监听。 */
   on(
     name: "session/event",
-    listener: (session: { readonly id: string }, event: PromptEvent) => void,
+    listener: (
+      session: { readonly id: string; readonly header?: DshSessionHeader },
+      event: PromptEvent,
+    ) => void,
   ): void;
   effect(execute: () => () => void, label?: string): void;
   get(name: "sessionProjectionCache"):
