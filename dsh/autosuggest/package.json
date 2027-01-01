@@ -1,6 +1,6 @@
 {
   "name": "@agent-stash/dsh-autosuggest",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Complete prompts from DeepSeek Harness history and optionally suggest a follow-up after each turn",
   "keywords": [
     "autosuggest",
