@@ -241,11 +241,10 @@ def wait(
         typer.Option(envvar="GITHUB_SHA", help="Commit whose publish lock and versions to read."),
     ] = "HEAD",
 ) -> None:
-    """Wait until npm serves the version of every public package in a commit's publish lock.
+    """Wait until npm serves each public package's tarball from a commit's publish lock.
 
-    npm needs a few minutes before installs can see a new version.
-    Waiting here lets the workflows after Release, such as the plugin index, list the release.
-    Versions released earlier are already on npm, so later runs return at once.
+    npm can list a version before its tarball is available. Download each tarball
+    before Pages generates the plugin index.
     """
     root = repo_root()
     # 开 Version Packages PR 时 `tegami ci` 把 HEAD 留在升过版本的提交上，所以读触发工作流的提交。
@@ -254,7 +253,7 @@ def wait(
     with registry.registry_client() as client:
         for manifest in manifests:
             published = registry.wait_for_version(client, manifest.name, manifest.version)
-            stdout.print(f"npm serves {manifest.name}@{published.version}")
+            stdout.print(f"Downloaded tarball for {manifest.name}@{published.version}")
 
 
 def _select(packages: list[WorkspacePackage], names: list[str]) -> list[WorkspacePackage]:
@@ -300,7 +299,7 @@ def placeholder(
                 stdout.print(f"Would publish {name}@{version} with {auth}")
                 continue
             publish_placeholder(target, version, auth, work_dir)
-            published = registry.wait_for_version(client, name, version)
+            published = registry.wait_for_version(client, name, version, require_tarball=False)
             trusted = registry.is_trusted(published)
             if auth is Auth.OIDC and not trusted:
                 raise RuntimeError(f"{name}@{version} carries no trusted publisher provenance")
