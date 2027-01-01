@@ -82,7 +82,7 @@ plugins:
     labels: [composer, prompt-history]
   - name: "@agent-stash/dsh-autosuggest"
     category: first-party
-    labels: [composer, prompt-history]
+    labels: [composer, prompt-history, prompt-writing, uses-model]
   - name: "@agent-stash/dsh-enhance"
     category: first-party
     labels: [composer, prompt-writing, uses-model]

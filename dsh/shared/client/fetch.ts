@@ -22,7 +22,7 @@ export type GlobalItem = v.InferOutput<typeof GlobalItemsSchema>["items"][number
  * 请求一个 JSON 路由。非 2xx 时抛出的错误以响应里的 `message`（没有时为状态文字）为 message，
  * 请求方法、地址与状态码记在 `cause` 里，界面可以直接显示 message。
  */
-async function requestJson(url: string, init: RequestInit): Promise<unknown> {
+export async function requestJson(url: string, init: RequestInit): Promise<unknown> {
   const response = await fetch(url, init);
   const json = /^application\/json\b/iu.test(response.headers.get("content-type") ?? "");
   const body: unknown = json ? await response.json() : undefined;

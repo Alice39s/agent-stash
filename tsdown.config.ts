@@ -88,7 +88,12 @@ export default defineConfig([
   // 仓库根包 `@agent-stash/init` 的浏览器半部：`/` 菜单里的 `/init`。
   clientEntry("@agent-stash/init", "dsh/init/client.ts", "dist/dsh"),
   ...Object.entries(DSH_PACKAGES).flatMap(([dir, packageName]) => [
-    nodeEntry("index", `dsh/${dir}/src/index.ts`, `dsh/${dir}/dist`, DSH_HOST_BUNDLED),
+    nodeEntry(
+      "index",
+      `dsh/${dir}/src/${dir === "autosuggest" ? "host" : "index"}.ts`,
+      `dsh/${dir}/dist`,
+      DSH_HOST_BUNDLED,
+    ),
     clientEntry(packageName, `dsh/${dir}/src/client.tsx`, `dsh/${dir}/dist`),
   ]),
 ]);

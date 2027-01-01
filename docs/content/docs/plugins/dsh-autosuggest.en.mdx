@@ -12,20 +12,30 @@ icon: Sparkles
 
 ## Keys
 
-| Key                          | Action                                                              |
-| ---------------------------- | ------------------------------------------------------------------- |
-| <Keys keys={['Tab', '→']} /> | Fills in the highlighted suggestion                                 |
-| <Keys keys={['↑', '↓']} />   | Switches between suggestions when there are several matches         |
-| <Kbd>Esc</Kbd>               | Hides the suggestions. They appear again after you change the draft |
+| Key                          | Action                                                      |
+| ---------------------------- | ----------------------------------------------------------- |
+| <Keys keys={['Tab', '→']} /> | Fills in the highlighted suggestion                         |
+| <Keys keys={['↑', '↓']} />   | Switches between suggestions when there are several matches |
+| <Kbd>Esc</Kbd>               | Dismisses the current suggestion                            |
 
 You can also click a row to fill it in.
 
-## Matching rules
+## Suggest the next prompt
+
+Prediction is off by default. Under **Plugins**, select **Prompt Autosuggest** and open the settings for the component with the same name. Turn on **Suggest the next prompt after each turn** and save.
+
+When a turn finishes in the current conversation, the plugin can suggest one follow-up if both the draft and the queue are empty. For example, if the assistant fixed a pagination bug but hasn't run the tests, you might see “Run the pagination tests.”
+
+Click the suggestion or press <Keys keys={['Tab', '→']} /> to fill the draft. You can edit it before sending. Press <Kbd>Esc</Kbd> or start typing to dismiss it. Switching sessions, opening a past conversation or clearing the draft won't request another suggestion.
+
+Prediction makes at most one extra request per turn to the model that wrote the reply. Usage charges may apply. The request includes only the text of your last message and the final reply, excluding tool results and reasoning. The draft stays empty if the reply ends in a question mark, the model offers no suggestion or the request times out.
+
+## History completion
 
 - When the input is the start of a past prompt (case-sensitive), gray text after the cursor shows the rest. Above the input box, a list shows up to five matches with their source session and date.
 - Suggestions appear only when the cursor is at the end of the draft. They do not appear while an input method is composing, while the `/` or `@` menu is open, or when the draft contains a reference.
 - The history comes from the 50 most recently active top-level sessions (subagent sessions are excluded), newest first. For identical text only the newest prompt stays, up to 500 prompts.
-- Suggestions appear only for text that you type yourself. Text that [dsh-recall](./dsh-recall.mdx) puts in the input box does not trigger them.
+- Only text that you type triggers history completion. Text that [dsh-recall](./dsh-recall.mdx) puts in the input box does not trigger it.
 - When you keep typing along the suggestion, the gray text does not replay. When you switch to another suggestion, the gray text appears again with the [Ghost text](./dsh-stash-kit.mdx#settings) setting.
 
 The Host half of the plugin registers the read-only route `/dsh-autosuggest/prompts`. The route reads the prompts that the user typed and sent from the session logs and returns them after the DSH connection check.
