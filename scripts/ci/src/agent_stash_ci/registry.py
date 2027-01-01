@@ -1,5 +1,7 @@
 import time
+from base64 import b64encode
 from datetime import datetime
+from hashlib import sha512
 from http import HTTPStatus
 from urllib.parse import quote
 
@@ -32,6 +34,8 @@ class Attestations(BaseModel):
 
 
 class Dist(BaseModel):
+    tarball: str
+    integrity: str | None = None
     attestations: Attestations | None = None
 
 
@@ -113,21 +117,52 @@ def is_trusted(published: PublishedVersion) -> bool:
     )
 
 
+def _tarball_ready(client: requests.Session, dist: Dist) -> bool:
+    """按插件索引使用的地址下载完整压缩包。npm 可能先公布版本，稍后才提供文件。"""
+    url = dist.tarball
+    if not url.startswith(f"{NPM_REGISTRY}/"):
+        raise RuntimeError(f"Unexpected npm tarball URL: {url}")
+    response = client.get(url, timeout=30, allow_redirects=False)
+    if response.status_code == HTTPStatus.NOT_FOUND:
+        return False
+    if response.status_code != HTTPStatus.OK:
+        raise RuntimeError(f"GET {url} failed with {response.status_code}")
+    if not response.content:
+        raise RuntimeError(f"Empty npm tarball at {url}")
+    if dist.integrity is not None:
+        actual = "sha512-" + b64encode(sha512(response.content).digest()).decode()
+        if actual != dist.integrity:
+            raise RuntimeError(f"Tarball integrity mismatch at {url}")
+    return True
+
+
 def wait_for_version(
     client: requests.Session,
     name: str,
     version: str,
     *,
+    require_tarball: bool = True,
     timeout: float = 600,
     interval: float = 10,
 ) -> PublishedVersion:
-    """轮询 registry 直到新版本出现；npm 处理新发布的版本要几分钟才对外可见。"""
+    """版本记录与压缩包共用一次等待时限。占位发布只需读取版本的来源信息。"""
     deadline = time.monotonic() + timeout
+    published = None
     while True:
-        packument = fetch_packument(client, name)
-        if packument is not None and version in packument.versions:
-            return packument.versions[version]
-        if time.monotonic() >= deadline:
-            raise RuntimeError(f"{name}@{version} did not appear on {NPM_REGISTRY} in {timeout}s")
-        console.print(f"Waiting for {name}@{version} to appear on the registry", style="dim")
-        time.sleep(interval)
+        if published is None:
+            packument = fetch_packument(client, name)
+            if packument is not None:
+                published = packument.versions.get(version)
+        if published is None:
+            pending = f"version missing from {NPM_REGISTRY}"
+        else:
+            if not require_tarball or _tarball_ready(client, published.dist):
+                return published
+            pending = f"tarball {published.dist.tarball} returned HTTP 404"
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError(
+                f"Timed out after {timeout}s waiting for {name}@{version}: {pending}"
+            )
+        console.print(f"Waiting for {name}@{version}: {pending}", style="dim")
+        time.sleep(min(interval, remaining))
