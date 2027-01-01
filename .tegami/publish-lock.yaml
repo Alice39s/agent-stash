@@ -1,57 +1,35 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@agent-stash/init\":\n    type: patch\n  \"@agent-stash/dsh-recall\":\n    type: patch\n  \"@agent-stash/dsh-autosuggest\":\n    type: patch\n  \"@agent-stash/dsh-enhance\":\n    type: patch\n  \"@agent-stash/dsh-skill-scout\":\n    type: patch\n---\n\n## 兼容 DSH 0.2.3-alpha.1\n\n- DSH 0.2.3-alpha.1 移除了 `ctx.connection.requestRejection`，改由 WebServer 在调用路由之前检查请求来源与登录状态。插件的 Host 路由此前直接调用这个方法，在新版 DSH 上每个请求都以 400 结束：提示词增强器提示「无法连接 DSH」，Prompt 回溯与 Prompt 自动补全读不到历史 Prompt，`/init` 与经验提炼器的请求同样失败。\n- 插件现在只在 DSH 仍提供这个方法时（0.2.3-alpha.1 之前）自行鉴权，之后的版本交给 WebServer 准入，旧版 DSH 上的行为不变。\n"
-    filename: dsh-route-admission.md
-    v: 0.0.0
-  - content: "---\npackages:\n  \"@agent-stash/dsh-message-edit\":\n    type: patch\n---\n\n## 修复新版 DSH 无法创建消息版本的问题\n\n消息编辑、重新生成和重试现在通过 DSH 的会话数据接口创建分支。新版本继承修改回合之前的历史，并保留与原会话的关联。\n\n只改过首轮助手回复的版本，重启 DSH 后也能继续编辑。\n"
-    filename: dsh-message-version-data.md
-    v: 0.0.0
-  - content: "---\npackages:\n  \"@agent-stash/dsh-skill-scout\":\n    type: patch\n---\n\n## 减少经验提炼器生成草稿时的引用和格式错误\n\n经验提炼器会要求模型从执行记录中原样引用命令，并标明出处。遇到已裁剪、脱敏或只适用于当前项目的命令，改用文字说明操作。摘要和草稿的提示词列出了各字段的类型、长度和列表项数。\n\n草稿因输出长度受限而被截断时，手动重试这条建议的输出上限会从 8192 提高到 16384 token。调用记录和每日统计会计入截断前模型已上报的用量。\n"
-    filename: skill-scout-draft-evidence.md
-    v: 0.0.0
-  - content: "---\npackages:\n  \"@agent-stash/dsh-recall\":\n    type: patch\n  \"@agent-stash/dsh-autosuggest\":\n    type: patch\n---\n\n## 修复新版 DSH 读取历史 Prompt 失败的问题\n\nPrompt 回溯和 Prompt 自动补全适配新版 DSH 的会话查询和缓存接口。旧版 DSH 未提供最近输入时间时，插件会根据日志位置刷新当前会话的历史。\n"
-    filename: dsh-prompt-projections.md
+  - content: "---\npackages:\n  \"@agent-stash/dsh-autosuggest\":\n    type: minor\n---\n\n## 预测下一条提示词\n\n在「Prompt 自动补全」的组件设置中开启「回合结束后预测下一条提示词」并保存。每轮回复结束后，插件可以在空输入框上方推荐一句提示词。点击建议或按 Tab、→ 填入草稿，按 Esc 收起。\n\n预测默认关闭。开启后，每轮最多额外调用一次本轮回复所用的模型，可能产生费用。\n"
+    filename: dsh-next-prompt.md
     v: 0.0.0
 core:packages:
-  - changelogIds:
-      - dsh-route-admission.md
-    id: npm:@agent-stash/init
-    updated: true
+  - id: npm:@agent-stash/init
+    updated: false
   - id: npm:agent-stash-docs
     updated: false
   - id: npm:agent-stash-prompt-benchmark
     updated: false
   - changelogIds:
-      - dsh-message-version-data.md
-    id: npm:@agent-stash/dsh-message-edit
-    updated: true
-  - changelogIds:
-      - dsh-route-admission.md
-      - skill-scout-draft-evidence.md
-    id: npm:@agent-stash/dsh-skill-scout
-    updated: true
-  - changelogIds:
-      - dsh-prompt-projections.md
-      - dsh-route-admission.md
+      - dsh-next-prompt.md
     id: npm:@agent-stash/dsh-autosuggest
     updated: true
-  - changelogIds:
-      - dsh-route-admission.md
-    id: npm:@agent-stash/dsh-enhance
-    updated: true
+  - id: npm:@agent-stash/dsh-enhance
+    updated: false
   - id: npm:@agent-stash/dsh-stash-kit
     updated: false
-  - changelogIds:
-      - dsh-prompt-projections.md
-      - dsh-route-admission.md
-    id: npm:@agent-stash/dsh-recall
-    updated: true
+  - id: npm:@agent-stash/dsh-message-edit
+    updated: false
+  - id: npm:@agent-stash/dsh-recall
+    updated: false
+  - id: npm:@agent-stash/dsh-skill-scout
+    updated: false
 npm:packages:
   - id: npm:@agent-stash/init
   - id: npm:agent-stash-docs
   - id: npm:agent-stash-prompt-benchmark
-  - id: npm:@agent-stash/dsh-message-edit
-  - id: npm:@agent-stash/dsh-skill-scout
   - id: npm:@agent-stash/dsh-autosuggest
   - id: npm:@agent-stash/dsh-enhance
   - id: npm:@agent-stash/dsh-stash-kit
+  - id: npm:@agent-stash/dsh-message-edit
   - id: npm:@agent-stash/dsh-recall
+  - id: npm:@agent-stash/dsh-skill-scout
